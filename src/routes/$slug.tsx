@@ -33,7 +33,7 @@ export const Route = createFileRoute("/$slug")({
       `${post.title} senaryosunu ve detaylarını Ya Olmasaydı'da keşfedin.`;
     const cleanImg = (post.image || "").replace(/^\/?uploads\//, "");
     const imgUrl = !post.image
-      ? "https://yaolmasaydi.com/images/og.jpg"
+      ? "https://yaolmasaydi.com/og.jpg"
       : post.image.startsWith("http")
       ? post.image
       : `https://cdn.yaolmasaydi.com/${cleanImg}`;
@@ -116,6 +116,8 @@ export const Route = createFileRoute("/$slug")({
         { property: "og:image", content: imgUrl },
         { property: "og:url", content: canonical },
         { property: "og:type", content: "article" },
+        { property: "article:published_time", content: post.publishedAt },
+        { property: "article:section", content: cat?.name || "Genel" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
@@ -193,6 +195,7 @@ function PostPage() {
             image={post.image}
             mark={false}
             zoomOnHover={false}
+            priority
             className="absolute inset-0"
           />
           <div className="relative z-10 mx-auto flex min-h-[22rem] max-w-3xl flex-col justify-end px-5 py-12 text-inverse md:min-h-[28rem] md:py-16">

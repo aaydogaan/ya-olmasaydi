@@ -83,16 +83,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://yaolmasaydi.com/kategori/hayatin-nasil-degisti</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://yaolmasaydi.com/kategori/pod</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://yaolmasaydi.com/author/recep</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

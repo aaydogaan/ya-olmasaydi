@@ -37,8 +37,10 @@ for (const p of corePages) {
 `;
 }
 
-// Categories
-for (const c of categories) {
+// Categories — yalnızca sitede gerçekten var olan kategoriler (eski WP'deki
+// "hayatin-nasil-degisti" ve "pod" kategorileri artık ayrı sayfa, 404 veriyordu)
+const LEGACY_CATEGORY_SLUGS = new Set(['hayatin-nasil-degisti', 'pod']);
+for (const c of categories.filter((c) => !LEGACY_CATEGORY_SLUGS.has(c.slug))) {
   xml += `  <url>
     <loc>${BASE_URL}/kategori/${c.slug}</loc>
     <changefreq>weekly</changefreq>

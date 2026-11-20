@@ -4,6 +4,7 @@ import {
   checkAdminPassword,
   generateAdminSessionToken,
   verifyAdminSessionToken,
+  isAdminConfigured,
   ADMIN_COOKIE_NAME,
 } from "./admin-auth";
 import {
@@ -31,8 +32,17 @@ function assertAdminSession() {
 export const adminLoginAction = createServerFn({ method: "POST" })
   .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
-    const isValid = checkAdminPassword(data.password);
+    if (!isAdminConfigured()) {
+      return {
+        success: false,
+        message:
+          "Yönetici girişi sunucuda yapılandırılmamış (ADMIN_PASSWORD ve SESSION_SECRET ortam değişkenleri gerekli).",
+      };
+    }
+    const isValid = checkAdminPassword(data?.password);
     if (!isValid) {
+      // Kaba kuvvet denemelerini yavaşlatmak için kısa bekleme
+      await new Promise((r) => setTimeout(r, 1500));
       return { success: false, message: "Hatalı yönetici şifresi!" };
     }
 

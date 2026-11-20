@@ -14,6 +14,7 @@ export function Cover({
   className,
   mark = true,
   zoomOnHover = true,
+  priority = false,
 }: {
   category: string;
   slug: string;
@@ -22,6 +23,8 @@ export function Cover({
   className?: string;
   mark?: boolean;
   zoomOnHover?: boolean;
+  /** Sayfanın ana (LCP) görseli ise true: tembel yükleme yapılmaz */
+  priority?: boolean;
 }) {
   if (image) {
     const cleanImg = image.replace(/^\/?uploads\//, "");
@@ -35,7 +38,9 @@ export function Cover({
             "h-full w-full object-cover transition-transform duration-500",
             zoomOnHover ? "hover:scale-105" : ""
           )}
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          decoding={priority ? "sync" : "async"}
+          {...(priority ? { fetchPriority: "high" as const } : {})}
         />
       </div>
     );

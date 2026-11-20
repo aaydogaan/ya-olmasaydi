@@ -32,7 +32,17 @@ export default defineEventHandler((event) => {
     return sendRedirect(event, "/sitemap.xml", 301);
   }
 
-  // 3. WordPress category URL migration (/category/xyz -> /kategori/xyz)
+  // 3. Eski WP kategorileri artık bağımsız sayfa
+  const LEGACY_CATEGORY_PAGES: Record<string, string> = {
+    "hayatin-nasil-degisti": "/senin-hayatin-nasil-degisirdi",
+    pod: "/ya-podcast",
+  };
+  const legacyCat = pathname.match(/^\/(?:category|kategori)\/([^/]+)\/?$/);
+  if (legacyCat && LEGACY_CATEGORY_PAGES[legacyCat[1]]) {
+    return sendRedirect(event, LEGACY_CATEGORY_PAGES[legacyCat[1]], 301);
+  }
+
+  // 4. WordPress category URL migration (/category/xyz -> /kategori/xyz)
   if (pathname.startsWith("/category/")) {
     const rest = pathname.replace(/^\/category\//, "").replace(/\/+$/, "");
     return sendRedirect(event, `/kategori/${rest}${qs}`, 301);

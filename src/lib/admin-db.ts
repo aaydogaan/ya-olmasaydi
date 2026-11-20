@@ -103,6 +103,7 @@ export async function getAdminPosts(params: {
   category?: string;
   page?: number;
   limit?: number;
+  publishedOnly?: boolean;
 }) {
   const p = getPool();
   const page = params.page || 1;
@@ -124,7 +125,7 @@ export async function getAdminPosts(params: {
       title: x.title,
       slug: x.slug,
       excerpt: x.excerpt,
-      content: typeof x.content === "string" ? x.content : JSON.stringify(x.content),
+      content: "", // liste görünümünde gövde gerekmez
       cover_image: x.image || null,
       author_id: x.author,
       author_name: AUTHORS[x.author]?.name || x.author,
@@ -156,6 +157,10 @@ export async function getAdminPosts(params: {
       paramIndex++;
     }
 
+    if (params.publishedOnly) {
+      whereClauses.push("p.is_published = true");
+    }
+
     if (params.category && params.category !== "all") {
       whereClauses.push(`c.slug = $${paramIndex}`);
       queryParams.push(params.category);
@@ -179,7 +184,7 @@ export async function getAdminPosts(params: {
              p.published_at, p.updated_at, p.comment_count, p.views_count,
              p.seo_title, p.seo_description, p.seo_focus_keyword, p.is_published,
              c.id as category_id, c.name as category_name, c.slug as category_slug,
-             a.name as author_name,
+             a.name as author_name, a.slug as author_slug,
              COALESCE(
                (SELECT json_agg(pt.tag) FROM post_tags pt WHERE pt.post_id = p.id),
                '[]'::json
@@ -215,7 +220,7 @@ export async function getAdminPost(idOrSlug: string) {
       title: post.title,
       slug: post.slug,
       excerpt: post.excerpt,
-      content: typeof post.content === "string" ? post.content : JSON.stringify(post.content),
+      content: (await import("@/data/posts-content.server")).POST_CONTENT[post.slug] ?? "",
       cover_image: post.image || null,
       author_id: post.author,
       author_name: AUTHORS[post.author]?.name || post.author,

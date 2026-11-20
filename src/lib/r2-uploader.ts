@@ -8,8 +8,8 @@ export const r2Client = new S3Client({
   region: "auto",
   endpoint: process.env.R2_ENDPOINT || "https://25a590ec7a3007eae8fba5fb3a603c03.r2.cloudflarestorage.com",
   credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID || "9cd65ed1fcb0fe3afd06ab8a965fc4f4",
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "0187453a4d82882d42e5f923658a321664ed0c16153f1c64acb5db8fbfc608bf",
+    accessKeyId: process.env.R2_ACCESS_KEY_ID || "",
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || "",
   },
 });
 

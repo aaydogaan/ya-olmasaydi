@@ -50,16 +50,18 @@ export const getPublicPostAction = createServerFn({ method: "GET" })
       console.error("Error fetching post from DB:", e);
     }
 
-    // Fallback to static posts
+    // Fallback to static posts (gövde sadece sunucuda tutulur)
     const staticPost = getPost(slug);
-    return staticPost || null;
+    if (!staticPost) return null;
+    const { POST_CONTENT } = await import("@/data/posts-content.server");
+    return { ...staticPost, content: POST_CONTENT[slug] ?? "" };
   });
 
 export const getPublicAllPostsAction = createServerFn({ method: "GET" })
   .handler(async () => {
     try {
       const { getAdminPosts } = await import("./admin-db");
-      const dbRes = await withTimeout(getAdminPosts({ limit: 120 }), 1000);
+      const dbRes = await withTimeout(getAdminPosts({ limit: 500, publishedOnly: true }), 1000);
       if (dbRes && dbRes.items && dbRes.items.length > 0) {
         return dbRes.items.map((p) => ({
           slug: p.slug,
@@ -75,7 +77,6 @@ export const getPublicAllPostsAction = createServerFn({ method: "GET" })
           hero: false,
           homepage: true,
           tags: Array.isArray(p.tags) ? p.tags : [],
-          content: p.content,
         }));
       }
     } catch (e) {

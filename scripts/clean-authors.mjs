@@ -1,8 +1,11 @@
 import pg from "pg";
 
 const connectionString =
-  process.env.DATABASE_URL ||
-  "postgres://postgres:9lxaPYBN6PKaoPBXnEkoTyiYbdIXpCufxaehsT6Vtu6oFuZlKr2oT40p9Lw160ax@179.198.200.147:5432/postgres";
+  process.env.DATABASE_URL;
+if (!connectionString) {
+  console.error("DATABASE_URL ortam değişkeni gerekli.");
+  process.exit(1);
+}
 
 const client = new pg.Client({
   connectionString,

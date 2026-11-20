@@ -24,6 +24,19 @@ export const Route = createRootRoute({
           "Hazır olun, dünyanın en ilginç hikayeleri sizlerle! Ya Olmasaydı serisinde sıra dışı konuları keşfedin.",
       },
       { name: "theme-color", content: "#ffffff" },
+      // Site geneli paylaşım varsayılanları — sayfalar kendi değerleriyle ezer
+      { property: "og:site_name", content: APP_NAME },
+      { property: "og:locale", content: "tr_TR" },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: APP_NAME },
+      {
+        property: "og:description",
+        content:
+          "Hazır olun, dünyanın en ilginç hikayeleri sizlerle! Ya Olmasaydı serisinde sıra dışı konuları keşfedin.",
+      },
+      { property: "og:image", content: "https://yaolmasaydi.com/og.jpg" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@yaolmasaydicom" },
     ],
     links: [
       { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },

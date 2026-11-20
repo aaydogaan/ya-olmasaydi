@@ -7,10 +7,10 @@ const BUCKET_NAME = 'yaolmasaydi-media';
 
 const s3 = new S3Client({
   region: 'auto',
-  endpoint: 'https://25a590ec7a3007eae8fba5fb3a603c03.r2.cloudflarestorage.com',
+  endpoint: process.env.R2_ENDPOINT,
   credentials: {
-    accessKeyId: '9cd65ed1fcb0fe3afd06ab8a965fc4f4',
-    secretAccessKey: '0187453a4d82882d42e5f923658a321664ed0c16153f1c64acb5db8fbfc608bf',
+    accessKeyId: process.env.R2_ACCESS_KEY_ID,
+    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
   },
 });
 
