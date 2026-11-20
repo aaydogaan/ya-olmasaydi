@@ -1,4 +1,4 @@
-import React, { useEffect, useState, FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { IconArrow, IconClock, IconFacebook, IconInstagram, IconX } from "@/components/icons";
 import { AwardCard } from "@/components/home/AwardCard";
@@ -7,21 +7,16 @@ import { Avatar } from "@/components/post/Avatar";
 import { CommentBox } from "@/components/post/CommentBox";
 import { Cover } from "@/components/post/Cover";
 import { ShareIcons } from "@/components/post/ShareIcons";
-import {
-  formatRelativeTr,
-  getPost,
-  readTime,
-  relatedPosts,
-  POSTS,
-} from "@/data/posts";
+import { formatRelativeTr, readTime } from "@/data/posts";
 import { AUTHORS, SITE, getCategory } from "@/data/site";
 import { getPublicPostAction } from "@/lib/public-actions";
+import { coverUrl } from "@/lib/utils";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
-    const post = await getPublicPostAction({ data: params.slug });
-    if (!post) throw notFound();
-    return { post };
+    const res = await getPublicPostAction({ data: params.slug });
+    if (!res) throw notFound();
+    return res;
   },
   head: ({ loaderData }) => {
     const post = loaderData?.post;
@@ -31,12 +26,8 @@ export const Route = createFileRoute("/$slug")({
       post.seo?.description ||
       post.excerpt ||
       `${post.title} senaryosunu ve detaylarını Ya Olmasaydı'da keşfedin.`;
-    const cleanImg = (post.image || "").replace(/^\/?uploads\//, "");
-    const imgUrl = !post.image
-      ? "https://yaolmasaydi.com/og.jpg"
-      : post.image.startsWith("http")
-      ? post.image
-      : `https://cdn.yaolmasaydi.com/${cleanImg}`;
+    const imgUrl = coverUrl(post.image) ?? "https://yaolmasaydi.com/og.jpg";
+    const modified = (post as { updatedAt?: string }).updatedAt || post.publishedAt;
     const canonical = `https://yaolmasaydi.com/${post.slug}`;
     const cat = getCategory(post.category);
     const authorObj = AUTHORS[post.author as keyof typeof AUTHORS] || {
@@ -59,7 +50,7 @@ export const Route = createFileRoute("/$slug")({
           description: desc,
           image: [imgUrl],
           datePublished: post.publishedAt,
-          dateModified: post.publishedAt,
+          dateModified: modified,
           inLanguage: "tr",
           mainEntityOfPage: canonical,
           articleSection: cat?.name || "Genel",
@@ -117,6 +108,7 @@ export const Route = createFileRoute("/$slug")({
         { property: "og:url", content: canonical },
         { property: "og:type", content: "article" },
         { property: "article:published_time", content: post.publishedAt },
+        { property: "article:modified_time", content: modified },
         { property: "article:section", content: cat?.name || "Genel" },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
@@ -147,7 +139,7 @@ export const Route = createFileRoute("/$slug")({
 });
 
 function PostPage() {
-  const { post } = Route.useLoaderData();
+  const { post, related } = Route.useLoaderData();
   const [q, setQ] = useState("");
   const navigate = useNavigate();
 
@@ -167,21 +159,10 @@ function PostPage() {
   };
   const minutes = readTime(post);
 
-  // Guarantee 4 related posts for bottom section and sidebar (newest first)
-  const sortedAll = [...POSTS].sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || ""));
-  const sameCat = sortedAll.filter((p) => p.slug !== post.slug && p.category === post.category);
-  const diffCat = sortedAll.filter((p) => p.slug !== post.slug && p.category !== post.category);
-  const bottomRelated = [...sameCat, ...diffCat].slice(0, 4);
-  const sidebarRelated = [...sameCat, ...diffCat].slice(0, 4);
+  const bottomRelated = related;
 
-  const url = typeof window !== "undefined" ? window.location.href : `https://yaolmasaydi.com/${post.slug}`;
-
-  // Update document title for client-side navigation
-  useEffect(() => {
-    if (post?.title) {
-      document.title = `${post.title} - Ya Olmasaydı`;
-    }
-  }, [post?.title]);
+  // Paylaşımlarda her zaman kanonik adres (SSR ve tarayıcıda aynı → hidrasyon uyumsuzluğu yok)
+  const url = `https://yaolmasaydi.com/${post.slug}`;
 
   return (
     <SiteLayout>
@@ -247,21 +228,7 @@ function PostPage() {
               <p className="text-sm text-muted">Bu yazıyı paylaş</p>
               <ShareIcons url={url} title={post.title} variant="filled" />
             </div>
-            <div className="prose-yo">
-              {typeof post.content === "string" ? (
-                <div dangerouslySetInnerHTML={{ __html: post.content }} />
-              ) : Array.isArray(post.content) ? (
-                post.content.map((block: any, i: number) => {
-                  if (block.type === "h2")
-                    return <h2 key={i} dangerouslySetInnerHTML={{ __html: block.text }} />;
-                  if (block.type === "h3")
-                    return <h3 key={i} dangerouslySetInnerHTML={{ __html: block.text }} />;
-                  if (block.type === "quote")
-                    return <blockquote key={i} dangerouslySetInnerHTML={{ __html: block.text }} />;
-                  return <p key={i} dangerouslySetInnerHTML={{ __html: block.text }} />;
-                })
-              ) : null}
-            </div>
+            <div className="prose-yo" dangerouslySetInnerHTML={{ __html: post.content }} />
             <div className="mt-8 flex flex-wrap gap-2">
               {post.tags.map((t: string) => (
                 <span key={t} className="rounded-full bg-paper px-3 py-1 text-xs text-dim">
@@ -288,12 +255,7 @@ function PostPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {bottomRelated.map((p) => {
                   const rCat = getCategory(p.category);
-                  const rCleanImg = (p.image || "").replace(/^\/?uploads\//, "");
-                  const rImg = !p.image
-                    ? null
-                    : p.image.startsWith("http")
-                    ? p.image
-                    : `https://cdn.yaolmasaydi.com/${rCleanImg}`;
+                  const rImg = coverUrl(p.image);
                   return (
                     <Link
                       key={p.slug}
@@ -404,57 +366,6 @@ function PostPage() {
 
             <AwardCard />
 
-            {/* Benzer Yazılar Sidebar */}
-            <section>
-              <p className="text-xs text-muted">Aynı kategorideki içerikler</p>
-              <h3 className="mb-4 font-display text-lg font-semibold">Benzer Yazılar</h3>
-              <div className="space-y-3.5">
-                {sidebarRelated.map((p) => {
-                  const rCat = getCategory(p.category);
-                  const rCleanImg = (p.image || "").replace(/^\/?uploads\//, "");
-                  const rImg = !p.image
-                    ? null
-                    : p.image.startsWith("http")
-                    ? p.image
-                    : `https://cdn.yaolmasaydi.com/${rCleanImg}`;
-
-                  return (
-                    <Link
-                      key={p.slug}
-                      to="/$slug"
-                      params={{ slug: p.slug }}
-                      className="flex items-center gap-3 rounded-xl bg-paper p-2.5 transition-colors hover:bg-neutral-100 group border border-line/40"
-                    >
-                      <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-neutral-900 border-2 border-white shadow-sm">
-                        {rImg ? (
-                          <img
-                            src={rImg}
-                            alt={p.title}
-                            className="size-full object-cover"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="flex size-full items-center justify-center font-bold text-orange-500 text-xs">
-                            ?
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <span
-                          className="cat-pill text-[9px] px-1.5 py-0.5 mb-1 inline-block"
-                          data-cat={p.category}
-                        >
-                          {rCat?.name}
-                        </span>
-                        <p className="font-display text-[0.85rem] font-bold leading-snug text-fg group-hover:text-accent line-clamp-2">
-                          {p.title}
-                        </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
           </aside>
         </div>
       </article>

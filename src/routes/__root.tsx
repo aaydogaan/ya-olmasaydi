@@ -66,6 +66,12 @@ export const Route = createRootRoute({
         href: "/apple-touch-icon.png",
       },
       { rel: "stylesheet", href: appCss },
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: "Ya Olmasaydı RSS",
+        href: "https://yaolmasaydi.com/rss.xml",
+      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "preconnect",

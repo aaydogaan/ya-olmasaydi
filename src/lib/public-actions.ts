@@ -1,87 +1,108 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getAdminPost } from "./admin-db";
 import { getPost } from "@/data/posts";
-import type { AuthorSlug } from "@/data/site";
+import { getCategory, type AuthorSlug, type CategorySlug } from "@/data/site";
+import { normalizeContentHtml, plainExcerpt } from "./content-html";
+import { getAllPublicPosts, searchPublicPosts, type PublicPost } from "./public-posts";
 
-async function withTimeout<T>(promise: Promise<T>, ms: number = 1000): Promise<T | null> {
-  let timer: any;
-  const timeoutPromise = new Promise<null>((resolve) => {
+async function withTimeout<T>(promise: Promise<T>, ms = 1500): Promise<T | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), ms);
   });
   try {
-    const result = await Promise.race([promise, timeoutPromise]);
-    clearTimeout(timer);
-    return result;
-  } catch (e) {
-    clearTimeout(timer);
+    return await Promise.race([promise, timeout]);
+  } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
+}
+
+function pickRelated(all: PublicPost[], slug: string, category: string, n = 4) {
+  const others = all.filter((p) => p.slug !== slug);
+  const same = others.filter((p) => p.category === category);
+  const diff = others.filter((p) => p.category !== category);
+  return [...same, ...diff].slice(0, n);
 }
 
 export const getPublicPostAction = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
   .handler(async ({ data: slug }) => {
+    const all = await getAllPublicPosts();
+    const meta = all.find((p) => p.slug === slug);
+
+    let post: (PublicPost & { content: string }) | null = null;
     try {
-      const dbPost = await withTimeout(getAdminPost(slug), 1000);
+      const dbPost: any = await withTimeout(getAdminPost(slug));
       if (dbPost && dbPost.is_published) {
-        return {
+        const content = normalizeContentHtml(dbPost.content);
+        const excerpt = dbPost.excerpt || meta?.excerpt || plainExcerpt(content, 180);
+        post = {
+          ...(meta ?? {}),
           slug: dbPost.slug,
           title: dbPost.title,
-          category: (dbPost.category_slug || "bilim-ve-teknoloji") as any,
+          category: (getCategory(dbPost.category_slug)
+            ? dbPost.category_slug
+            : meta?.category || "gunluk-yasam") as CategorySlug,
           author: (dbPost.author_slug === "selman" ? "selman" : "recep") as AuthorSlug,
           publishedAt: dbPost.published_at
-            ? new Date(dbPost.published_at).toISOString().split("T")[0]
-            : new Date().toISOString().split("T")[0],
+            ? new Date(dbPost.published_at).toISOString().slice(0, 10)
+            : meta?.publishedAt || new Date().toISOString().slice(0, 10),
+          updatedAt: dbPost.updated_at
+            ? new Date(dbPost.updated_at).toISOString().slice(0, 10)
+            : undefined,
           comments: Number(dbPost.comment_count || 0),
-          excerpt: dbPost.excerpt || "",
-          image: dbPost.cover_image || "",
-          hero: false,
-          homepage: false,
-          tags: Array.isArray(dbPost.tags) ? dbPost.tags : [],
-          content: dbPost.content,
+          excerpt,
+          image: dbPost.cover_image || meta?.image || null,
+          tags: Array.isArray(dbPost.tags) ? dbPost.tags.filter(Boolean) : meta?.tags || [],
+          content,
           seo: {
-            title: dbPost.seo_title || undefined,
-            description: dbPost.seo_description || undefined,
+            title: dbPost.seo_title || meta?.seo?.title || dbPost.title,
+            description: dbPost.seo_description || meta?.seo?.description || excerpt,
             focus_keyword: dbPost.seo_focus_keyword || undefined,
           },
-        };
+        } as PublicPost & { content: string; updatedAt?: string };
       }
     } catch (e) {
       console.error("Error fetching post from DB:", e);
     }
 
-    // Fallback to static posts (gövde sadece sunucuda tutulur)
-    const staticPost = getPost(slug);
-    if (!staticPost) return null;
-    const { POST_CONTENT } = await import("@/data/posts-content.server");
-    return { ...staticPost, content: POST_CONTENT[slug] ?? "" };
-  });
-
-export const getPublicAllPostsAction = createServerFn({ method: "GET" })
-  .handler(async () => {
-    try {
-      const { getAdminPosts } = await import("./admin-db");
-      const dbRes = await withTimeout(getAdminPosts({ limit: 500, publishedOnly: true }), 1000);
-      if (dbRes && dbRes.items && dbRes.items.length > 0) {
-        return dbRes.items.map((p) => ({
-          slug: p.slug,
-          title: p.title,
-          category: (p.category_slug || "bilim-ve-teknoloji") as any,
-          author: (p.author_slug === "selman" ? "selman" : "recep") as AuthorSlug,
-          publishedAt: p.published_at
-            ? new Date(p.published_at).toISOString().split("T")[0]
-            : new Date().toISOString().split("T")[0],
-          comments: Number(p.comment_count || 0),
-          excerpt: p.excerpt || "",
-          image: p.cover_image || "",
-          hero: false,
-          homepage: true,
-          tags: Array.isArray(p.tags) ? p.tags : [],
-        }));
-      }
-    } catch (e) {
-      console.error("Error fetching all posts from DB for homepage:", e);
+    if (!post) {
+      // Statik yedek (gövde sadece sunucuda tutulur)
+      const staticPost = getPost(slug);
+      if (!staticPost) return null;
+      const { POST_CONTENT } = await import("@/data/posts-content.server");
+      const { content: _c, ...rest } = staticPost;
+      post = { ...rest, content: normalizeContentHtml(POST_CONTENT[slug] ?? "") };
     }
-    return null;
+
+    return { post, related: pickRelated(all, post.slug, post.category) };
   });
 
+export const getPublicAllPostsAction = createServerFn({ method: "GET" }).handler(async () => {
+  return await getAllPublicPosts();
+});
+
+export const getCategoryPostsAction = createServerFn({ method: "GET" })
+  .validator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    const all = await getAllPublicPosts();
+    return all.filter((p) => p.category === slug);
+  });
+
+export const getAuthorPostsAction = createServerFn({ method: "GET" })
+  .validator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    const all = await getAllPublicPosts();
+    return all.filter((p) => p.author === slug);
+  });
+
+export const searchPostsAction = createServerFn({ method: "GET" })
+  .validator((input: { q: string; limit?: number }) => ({
+    q: String(input?.q ?? "").slice(0, 100),
+    limit: Math.min(Math.max(Number(input?.limit) || 50, 1), 50),
+  }))
+  .handler(async ({ data }) => {
+    return await searchPublicPosts(data.q, data.limit);
+  });

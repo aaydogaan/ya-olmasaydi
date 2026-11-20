@@ -17,6 +17,8 @@ import {
   getAdminAuthors,
 } from "./admin-db";
 import { optimizeAndUploadImage } from "./r2-uploader";
+import { invalidatePublicPosts } from "./public-posts";
+import { normalizeContentHtml, plainExcerpt } from "./content-html";
 
 function assertAdminSession() {
   const token = getCookie(ADMIN_COOKIE_NAME);
@@ -109,7 +111,14 @@ export const adminSavePostAction = createServerFn({ method: "POST" })
   .validator((postData: any) => postData)
   .handler(async ({ data }) => {
     assertAdminSession();
-    return await saveAdminPost(data);
+    if (!data || typeof data.title !== "string" || typeof data.slug !== "string") {
+      throw new Error("Geçersiz yazı verisi.");
+    }
+    const content = normalizeContentHtml(String(data.content ?? ""));
+    const excerpt = String(data.excerpt ?? "").trim() || plainExcerpt(content, 180);
+    const res = await saveAdminPost({ ...data, content, excerpt });
+    invalidatePublicPosts();
+    return res;
   });
 
 /**
@@ -119,7 +128,9 @@ export const adminDeletePostAction = createServerFn({ method: "POST" })
   .validator((id: string) => id)
   .handler(async ({ data }) => {
     assertAdminSession();
-    return await deleteAdminPost(data);
+    const res = await deleteAdminPost(data);
+    invalidatePublicPosts();
+    return res;
   });
 
 /**

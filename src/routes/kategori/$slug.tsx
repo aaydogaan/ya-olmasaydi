@@ -1,23 +1,57 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PostCard } from "@/components/post/PostCard";
-import { getPostsByCategory } from "@/data/posts";
-import { getCategory } from "@/data/site";
+import { CATEGORIES, getCategory } from "@/data/site";
+import { coverUrl } from "@/lib/utils";
+import { getCategoryPostsAction } from "@/lib/public-actions";
 
 export const Route = createFileRoute("/kategori/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const cat = getCategory(params.slug);
     if (!cat) throw notFound();
-    return { cat, posts: getPostsByCategory(params.slug) };
+    const posts = await getCategoryPostsAction({ data: params.slug });
+    return { cat, posts };
   },
   head: ({ loaderData }) => {
     const cat = loaderData?.cat;
     if (!cat) return {};
-    const title = `${cat.name} - Ya Olmasaydı`;
-    const description =
-      cat.description ||
-      `${cat.name} kategorisindeki tüm 'Ya Olmasaydı' senaryoları ve özgün içerikleri keşfedin.`;
+    const posts = loaderData?.posts ?? [];
+    const title = `${cat.name} Yazıları - Ya Olmasaydı`;
+    const description = cat.seoDescription;
     const canonical = `https://yaolmasaydi.com/kategori/${cat.slug}`;
+    const image = coverUrl(posts.find((p) => p.image)?.image) ?? "https://yaolmasaydi.com/og.jpg";
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "CollectionPage",
+          "@id": `${canonical}#webpage`,
+          url: canonical,
+          name: title,
+          description,
+          inLanguage: "tr",
+          isPartOf: { "@id": "https://yaolmasaydi.com/#website" },
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: posts.length,
+            itemListElement: posts.slice(0, 20).map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              url: `https://yaolmasaydi.com/${p.slug}`,
+              name: p.title,
+            })),
+          },
+        },
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Anasayfa", item: "https://yaolmasaydi.com/" },
+            { "@type": "ListItem", position: 2, name: cat.name, item: canonical },
+          ],
+        },
+      ],
+    };
 
     return {
       meta: [
@@ -26,25 +60,44 @@ export const Route = createFileRoute("/kategori/$slug")({
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:url", content: canonical },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
+        { property: "og:image", content: image },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
       ],
       links: [{ rel: "canonical", href: canonical }],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
     };
   },
   component: CategoryPage,
+  notFoundComponent: () => (
+    <SiteLayout>
+      <div className="site-wrap py-24 text-center">
+        <h1 className="font-display text-3xl font-semibold">Kategori bulunamadı</h1>
+        <Link to="/" className="btn-black mt-6 inline-flex">
+          Anasayfaya dön
+        </Link>
+      </div>
+    </SiteLayout>
+  ),
 });
 
 function CategoryPage() {
   const { cat, posts } = Route.useLoaderData();
+  const others = CATEGORIES.filter((c) => c.slug !== cat.slug);
   return (
     <SiteLayout>
       <header className="border-b border-line bg-paper py-12 text-center">
-        <p className="mb-2 text-xs tracking-[0.2em] text-muted uppercase">Kategori</p>
+        <nav aria-label="Erişim Yolu" className="mb-3 text-xs text-muted">
+          <Link to="/" className="hover:text-fg">
+            Anasayfa
+          </Link>
+          <span className="mx-1.5">›</span>
+          <span>{cat.name}</span>
+        </nav>
         <h1 className="font-display text-3xl font-semibold md:text-4xl">{cat.name}</h1>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-dim">{cat.description}</p>
+        <p className="mx-auto mt-3 max-w-xl px-5 text-sm leading-relaxed text-dim">{cat.description}</p>
+        <p className="mt-2 text-xs text-muted">{posts.length} yazı</p>
       </header>
       <div className="site-wrap py-10">
         {posts.length === 0 ? (
@@ -55,12 +108,29 @@ function CategoryPage() {
             </Link>
           </p>
         ) : (
-          <div className="grid gap-8 md:grid-cols-2">
-            {posts.map((p: any) => (
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {posts.map((p) => (
               <PostCard key={p.slug} post={p} />
             ))}
           </div>
         )}
+
+        <nav aria-label="Diğer kategoriler" className="mt-14 border-t border-line pt-8">
+          <p className="mb-4 font-display text-lg font-semibold">Diğer kategoriler</p>
+          <div className="flex flex-wrap gap-2">
+            {others.map((c) => (
+              <Link
+                key={c.slug}
+                to="/kategori/$slug"
+                params={{ slug: c.slug }}
+                className="cat-pill"
+                data-cat={c.slug}
+              >
+                {c.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
       </div>
     </SiteLayout>
   );

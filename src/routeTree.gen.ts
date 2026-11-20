@@ -15,8 +15,10 @@ import { Route as AraRouteImport } from './routes/ara'
 import { Route as GizlilikPolitikasiRouteImport } from './routes/gizlilik-politikasi'
 import { Route as HakkimizdaRouteImport } from './routes/hakkimizda'
 import { Route as IletisimRouteImport } from './routes/iletisim'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SartlarVeKosullarRouteImport } from './routes/sartlar-ve-kosullar'
 import { Route as SeninHayatinNasilDegisirdiRouteImport } from './routes/senin-hayatin-nasil-degisirdi'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as YaPodcastRouteImport } from './routes/ya-podcast'
 import { Route as YazarOlRouteImport } from './routes/yazar-ol'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
@@ -57,6 +59,11 @@ const IletisimRoute = IletisimRouteImport.update({
   path: '/iletisim',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SartlarVeKosullarRoute = SartlarVeKosullarRouteImport.update({
   id: '/sartlar-ve-kosullar',
   path: '/sartlar-ve-kosullar',
@@ -68,6 +75,11 @@ const SeninHayatinNasilDegisirdiRoute =
     path: '/senin-hayatin-nasil-degisirdi',
     getParentRoute: () => rootRouteImport,
   } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const YaPodcastRoute = YaPodcastRouteImport.update({
   id: '/ya-podcast',
   path: '/ya-podcast',
@@ -121,8 +133,10 @@ export interface FileRoutesByFullPath {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
   '/senin-hayatin-nasil-degisirdi': typeof SeninHayatinNasilDegisirdiRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ya-podcast': typeof YaPodcastRoute
   '/yazar-ol': typeof YazarOlRoute
   '/admin/login': typeof AdminLoginRoute
@@ -140,8 +154,10 @@ export interface FileRoutesByTo {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
   '/senin-hayatin-nasil-degisirdi': typeof SeninHayatinNasilDegisirdiRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ya-podcast': typeof YaPodcastRoute
   '/yazar-ol': typeof YazarOlRoute
   '/admin/login': typeof AdminLoginRoute
@@ -160,8 +176,10 @@ export interface FileRoutesById {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
   '/senin-hayatin-nasil-degisirdi': typeof SeninHayatinNasilDegisirdiRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ya-podcast': typeof YaPodcastRoute
   '/yazar-ol': typeof YazarOlRoute
   '/admin/login': typeof AdminLoginRoute
@@ -181,8 +199,10 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/rss.xml'
     | '/sartlar-ve-kosullar'
     | '/senin-hayatin-nasil-degisirdi'
+    | '/sitemap.xml'
     | '/ya-podcast'
     | '/yazar-ol'
     | '/admin/login'
@@ -200,8 +220,10 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/rss.xml'
     | '/sartlar-ve-kosullar'
     | '/senin-hayatin-nasil-degisirdi'
+    | '/sitemap.xml'
     | '/ya-podcast'
     | '/yazar-ol'
     | '/admin/login'
@@ -219,8 +241,10 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/rss.xml'
     | '/sartlar-ve-kosullar'
     | '/senin-hayatin-nasil-degisirdi'
+    | '/sitemap.xml'
     | '/ya-podcast'
     | '/yazar-ol'
     | '/admin/login'
@@ -239,8 +263,10 @@ export interface RootRouteChildren {
   GizlilikPolitikasiRoute: typeof GizlilikPolitikasiRoute
   HakkimizdaRoute: typeof HakkimizdaRoute
   IletisimRoute: typeof IletisimRoute
+  RssDotxmlRoute: typeof RssDotxmlRoute
   SartlarVeKosullarRoute: typeof SartlarVeKosullarRoute
   SeninHayatinNasilDegisirdiRoute: typeof SeninHayatinNasilDegisirdiRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YaPodcastRoute: typeof YaPodcastRoute
   YazarOlRoute: typeof YazarOlRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -296,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IletisimRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sartlar-ve-kosullar': {
       id: '/sartlar-ve-kosullar'
       path: '/sartlar-ve-kosullar'
@@ -308,6 +341,13 @@ declare module '@tanstack/react-router' {
       path: '/senin-hayatin-nasil-degisirdi'
       fullPath: '/senin-hayatin-nasil-degisirdi'
       preLoaderRoute: typeof SeninHayatinNasilDegisirdiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ya-podcast': {
@@ -383,8 +423,10 @@ const rootRouteChildren: RootRouteChildren = {
   GizlilikPolitikasiRoute: GizlilikPolitikasiRoute,
   HakkimizdaRoute: HakkimizdaRoute,
   IletisimRoute: IletisimRoute,
+  RssDotxmlRoute: RssDotxmlRoute,
   SartlarVeKosullarRoute: SartlarVeKosullarRoute,
   SeninHayatinNasilDegisirdiRoute: SeninHayatinNasilDegisirdiRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   YaPodcastRoute: YaPodcastRoute,
   YazarOlRoute: YazarOlRoute,
   AdminLoginRoute: AdminLoginRoute,

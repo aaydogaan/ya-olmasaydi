@@ -1,8 +1,9 @@
-import { FormEvent } from "react";
+import type { FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { openMailto } from "@/lib/utils";
+import { SITE } from "@/data/site";
 
 export const Route = createFileRoute("/yazar-ol")({
   head: () => ({
@@ -22,8 +23,14 @@ export const Route = createFileRoute("/yazar-ol")({
 function WriterPage() {
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    toast.success("Ön başvurunuz alındı. Yakında sizinle iletişime geçeceğiz!");
-    e.currentTarget.reset();
+    const f = new FormData(e.currentTarget);
+    const get = (k: string) => String(f.get(k) ?? "");
+    openMailto(SITE.email, `Yazar başvurusu: ${get("name")}`, {
+      "Ad Soyad": get("name"),
+      "E-posta": get("email"),
+      "Konu önerisi": get("topic"),
+      "Örnek paragraf": get("sample"),
+    });
   }
 
   return (
@@ -37,7 +44,7 @@ function WriterPage() {
               ✦
             </span>
             <span className="leading-relaxed">
-              <strong>Yazar Alımları Yakında Açılıyor!</strong> Ön başvuru için aşağıdaki formu doldurabilir veya Instagram üzerinden bize ulaşabilirsiniz.
+              <strong>Yazar Alımları Yakında Açılıyor!</strong> Ön başvurunuzu aşağıdaki formla e-posta olarak gönderebilir veya Instagram üzerinden bize ulaşabilirsiniz.
             </span>
           </div>
           <a
@@ -81,6 +88,9 @@ function WriterPage() {
             Ön Başvuruyu Gönder
           </button>
         </form>
+        <p className="mt-3 text-xs text-muted">
+          Gönder'e bastığınızda e-posta uygulamanız bilgileriniz hazır şekilde açılır; tek yapmanız gereken göndermek.
+        </p>
       </div>
     </SiteLayout>
   );

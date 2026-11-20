@@ -1,414 +1,310 @@
-import React, { useRef, useState, useEffect } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Bold,
-  Italic,
-  Underline,
-  Strikethrough,
+  Code2,
   Heading2,
   Heading3,
-  Quote,
+  Image as ImageIcon,
+  Italic,
+  Link as LinkIcon,
   List,
   ListOrdered,
-  Link as LinkIcon,
-  Image as ImageIcon,
-  Code,
-  Eye,
-  Undo,
-  Redo,
   Loader2,
-  Upload,
+  Pilcrow,
+  Quote,
+  Redo2,
+  Undo2,
 } from "lucide-react";
 import { adminUploadImageAction } from "@/lib/admin-actions";
+import { cn } from "@/lib/utils";
+import { adminInput, adminLabel, btnPrimary, btnSecondary } from "./AdminLayout";
 
 interface RichEditorProps {
   value: string;
   onChange: (val: string) => void;
   placeholder?: string;
-  minHeight?: string;
 }
 
-export function RichEditor({
-  value,
-  onChange,
-  placeholder = "Yazınızı buraya yazmaya başlayın...",
-  minHeight = "400px",
-}: RichEditorProps) {
+function ToolButton({
+  onClick,
+  title,
+  active,
+  children,
+}: {
+  onClick: () => void;
+  title: string;
+  active?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onMouseDown={(e) => e.preventDefault()} // seçimi kaybetme
+      onClick={onClick}
+      title={title}
+      aria-label={title}
+      className={cn(
+        "flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900",
+        active && "bg-stone-900 text-white hover:bg-stone-800 hover:text-white",
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+const Divider = () => <span className="mx-1 h-5 w-px bg-stone-200" aria-hidden />;
+
+/** Dosyayı base64'e çevirip R2'ye yükler, CDN adresini döner */
+export async function uploadImageFile(file: File, maxWidth = 1600): Promise<string> {
+  const base64 = await new Promise<string>((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result as string);
+    r.onerror = () => reject(new Error("Dosya okunamadı"));
+    r.readAsDataURL(file);
+  });
+  const res = await adminUploadImageAction({ data: { base64, fileName: file.name, maxWidth } });
+  if (!res.url) throw new Error("Yükleme başarısız");
+  return res.url;
+}
+
+export function RichEditor({ value, onChange, placeholder = "Yazmaya başlayın…" }: RichEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isCodeView, setIsCodeView] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [showLinkModal, setShowLinkModal] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const savedRange = useRef<Range | null>(null);
+  const [codeView, setCodeView] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkText, setLinkText] = useState("");
-  const savedSelectionRef = useRef<Range | null>(null);
 
-  // Sync value from props to editor DOM only when content differs
+  // Dışarıdan gelen değeri sadece farklıysa DOM'a yaz (imleç zıplamasın)
   useEffect(() => {
-    if (editorRef.current && !isCodeView) {
-      if (editorRef.current.innerHTML !== value) {
-        editorRef.current.innerHTML = value || "";
-      }
-    }
-  }, [value, isCodeView]);
+    const el = editorRef.current;
+    if (el && !codeView && el.innerHTML !== value) el.innerHTML = value || "";
+  }, [value, codeView]);
 
-  const handleInput = () => {
-    if (editorRef.current) {
-      onChange(editorRef.current.innerHTML);
-    }
+  const emit = () => editorRef.current && onChange(editorRef.current.innerHTML);
+
+  const exec = (cmd: string, arg?: string) => {
+    editorRef.current?.focus();
+    document.execCommand(cmd, false, arg);
+    emit();
   };
 
-  const exec = (command: string, arg: string | undefined = undefined) => {
-    if (editorRef.current) {
-      editorRef.current.focus();
-    }
-    document.execCommand(command, false, arg);
-    handleInput();
-  };
-
-  const saveSelection = () => {
+  function saveSelection() {
     const sel = window.getSelection();
-    if (sel && sel.rangeCount > 0) {
-      savedSelectionRef.current = sel.getRangeAt(0).cloneRange();
+    if (sel && sel.rangeCount > 0 && editorRef.current?.contains(sel.anchorNode)) {
+      savedRange.current = sel.getRangeAt(0).cloneRange();
     }
-  };
+  }
 
-  const restoreSelection = () => {
-    if (savedSelectionRef.current) {
-      const sel = window.getSelection();
-      if (sel) {
-        sel.removeAllRanges();
-        sel.addRange(savedSelectionRef.current);
-      }
+  function restoreSelection() {
+    const sel = window.getSelection();
+    if (sel && savedRange.current) {
+      sel.removeAllRanges();
+      sel.addRange(savedRange.current);
     }
-  };
+  }
 
-  const handleOpenLinkModal = () => {
+  function openLink() {
     saveSelection();
-    const sel = window.getSelection();
-    setLinkText(sel ? sel.toString() : "");
+    setLinkText(window.getSelection()?.toString() ?? "");
     setLinkUrl("");
-    setShowLinkModal(true);
-  };
+    setLinkOpen(true);
+  }
 
-  const handleApplyLink = () => {
-    setShowLinkModal(false);
+  function applyLink() {
+    setLinkOpen(false);
+    let url = linkUrl.trim();
+    if (!url) return;
+    // Site içi linkler göreli kalsın: /ya-ay-olmasaydi
+    url = url.replace(/^https?:\/\/(www\.)?yaolmasaydi\.com(?=\/)/, "");
+    if (!url.startsWith("/") && !/^(https?:|mailto:)/.test(url)) url = `https://${url}`;
+    const external = /^https?:/.test(url);
     restoreSelection();
-    if (!linkUrl) return;
-
-    const formattedUrl = linkUrl.startsWith("http") ? linkUrl : `https://${linkUrl}`;
-    if (linkText && savedSelectionRef.current && savedSelectionRef.current.collapsed) {
-      exec("insertHTML", `<a href="${formattedUrl}" target="_blank" rel="noopener noreferrer">${linkText}</a>`);
+    const sel = window.getSelection();
+    const hasSelection = sel && !sel.isCollapsed;
+    if (hasSelection) {
+      exec("createLink", url);
+      if (external) {
+        editorRef.current?.querySelectorAll(`a[href="${CSS.escape(url)}"]`).forEach((a) => {
+          a.setAttribute("target", "_blank");
+          a.setAttribute("rel", "noopener");
+        });
+        emit();
+      }
     } else {
-      exec("createLink", formattedUrl);
+      const text = (linkText || url).replace(/</g, "&lt;");
+      exec(
+        "insertHTML",
+        `<a href="${url}"${external ? ' target="_blank" rel="noopener"' : ""}>${text}</a>`,
+      );
     }
-  };
+  }
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    const file = files[0];
-    setIsUploading(true);
-
+  async function onPickImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    saveSelection();
+    setUploading(true);
     try {
-      const reader = new FileReader();
-      reader.onload = async () => {
-        try {
-          const base64 = reader.result as string;
-          const res = await adminUploadImageAction({
-            data: {
-              base64,
-              fileName: file.name,
-              maxWidth: 1600,
-            },
-          });
-
-          if (res.url) {
-            if (isCodeView) {
-              onChange(`${value}\n<figure><img src="${res.url}" alt="Görsel" /></figure>\n`);
-            } else {
-              if (editorRef.current) editorRef.current.focus();
-              exec(
-                "insertHTML",
-                `<figure class="my-6"><img src="${res.url}" alt="Görsel" class="rounded-xl shadow-md my-4 max-w-full" /></figure><p><br></p>`
-              );
-            }
-          }
-        } catch (err: any) {
-          alert(`Görsel yüklenirken hata oluştu: ${err.message}`);
-        } finally {
-          setIsUploading(false);
-          if (fileInputRef.current) fileInputRef.current.value = "";
-        }
-      };
-      reader.readAsDataURL(file);
-    } catch {
-      setIsUploading(false);
+      const url = await uploadImageFile(file);
+      const alt = file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+      const html = `<figure><img src="${url}" alt="${alt}" loading="lazy" /></figure><p><br></p>`;
+      if (codeView) {
+        onChange(`${value}\n${html}`);
+      } else {
+        restoreSelection();
+        exec("insertHTML", html);
+      }
+    } catch (err) {
+      alert(`Görsel yüklenemedi: ${err instanceof Error ? err.message : "bilinmeyen hata"}`);
+    } finally {
+      setUploading(false);
+      if (fileRef.current) fileRef.current.value = "";
     }
-  };
+  }
 
-  // Format block (H2, H3, P, Blockquote)
-  const formatBlock = (tag: string) => {
-    if (tag === "blockquote") {
-      exec("formatBlock", "<blockquote>");
-    } else if (tag === "h2") {
-      exec("formatBlock", "<h2>");
-    } else if (tag === "h3") {
-      exec("formatBlock", "<h3>");
-    } else {
-      exec("formatBlock", "<p>");
-    }
-  };
+  const words = value.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
 
   return (
-    <div className="rounded-xl border border-white/10 bg-neutral-900/90 overflow-hidden shadow-2xl backdrop-blur-md">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center gap-1 border-b border-white/10 bg-neutral-950/80 p-2.5 text-neutral-300">
-        <button
-          type="button"
-          onClick={() => exec("undo")}
-          title="Geri Al (Ctrl+Z)"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Undo className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => exec("redo")}
-          title="İleri Al (Ctrl+Y)"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Redo className="size-4" />
-        </button>
-
-        <div className="mx-1 h-5 w-px bg-white/15" />
-
-        <button
-          type="button"
-          onClick={() => formatBlock("p")}
-          title="Normal Paragraf"
-          className="rounded px-2.5 py-1 text-xs font-medium hover:bg-white/10 hover:text-white transition-colors"
-        >
-          P
-        </button>
-        <button
-          type="button"
-          onClick={() => formatBlock("h2")}
-          title="Başlık 2 (H2)"
-          className="flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Heading2 className="size-4" />
-          <span>H2</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => formatBlock("h3")}
-          title="Başlık 3 (H3)"
-          className="flex items-center gap-1 rounded px-2.5 py-1 text-xs font-semibold hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Heading3 className="size-4" />
-          <span>H3</span>
-        </button>
-
-        <div className="mx-1 h-5 w-px bg-white/15" />
-
-        <button
-          type="button"
-          onClick={() => exec("bold")}
-          title="Kalın (Ctrl+B)"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Bold className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => exec("italic")}
-          title="İtalik (Ctrl+I)"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Italic className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => exec("underline")}
-          title="Altı Çizili (Ctrl+U)"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Underline className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => exec("strikeThrough")}
-          title="Üstü Çizili"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Strikethrough className="size-4" />
-        </button>
-
-        <div className="mx-1 h-5 w-px bg-white/15" />
-
-        <button
-          type="button"
-          onClick={() => formatBlock("blockquote")}
-          title="Alıntı Ekle"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <Quote className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => exec("insertUnorderedList")}
-          title="Madde İşaretli Liste"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <List className="size-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => exec("insertOrderedList")}
-          title="Numaralı Liste"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <ListOrdered className="size-4" />
-        </button>
-
-        <div className="mx-1 h-5 w-px bg-white/15" />
-
-        <button
-          type="button"
-          onClick={handleOpenLinkModal}
-          title="Bağlantı (Link) Ekle"
-          className="rounded p-1.5 hover:bg-white/10 hover:text-white transition-colors"
-        >
-          <LinkIcon className="size-4" />
-        </button>
-
-        <label
-          title="İçeriğe Görsel Ekle (Cloudflare R2 Kayıpsız)"
-          className={`flex items-center gap-1.5 cursor-pointer rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-            isUploading ? "bg-orange-500/20 text-orange-400" : "hover:bg-white/10 hover:text-white"
-          }`}
-        >
-          {isUploading ? (
-            <>
-              <Loader2 className="size-3.5 animate-spin" />
-              <span>Sıkıştırılıyor...</span>
-            </>
-          ) : (
-            <>
-              <ImageIcon className="size-4" />
-              <span>Görsel Ekle</span>
-            </>
-          )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={handleFileChange}
-            disabled={isUploading}
-          />
-        </label>
-
-        <div className="ml-auto flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setIsCodeView(!isCodeView)}
-            className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
-              isCodeView
-                ? "bg-orange-500 text-white shadow-sm"
-                : "bg-white/5 text-neutral-300 hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            {isCodeView ? <Eye className="size-3.5" /> : <Code className="size-3.5" />}
-            <span>{isCodeView ? "Görsel Mod" : "HTML Kodu"}</span>
-          </button>
+    <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+      {/* Araç çubuğu: kaydırılınca üstte kalır */}
+      <div className="sticky top-[113px] z-10 flex flex-wrap items-center gap-0.5 border-b border-stone-100 bg-white/95 px-2 py-1.5 backdrop-blur lg:top-[57px]">
+        {!codeView ? (
+          <>
+            <ToolButton onClick={() => exec("undo")} title="Geri al (Ctrl+Z)">
+              <Undo2 className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={() => exec("redo")} title="Yinele (Ctrl+Y)">
+              <Redo2 className="size-4" />
+            </ToolButton>
+            <Divider />
+            <ToolButton onClick={() => exec("formatBlock", "<p>")} title="Paragraf">
+              <Pilcrow className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={() => exec("formatBlock", "<h2>")} title="Ara başlık (H2)">
+              <Heading2 className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={() => exec("formatBlock", "<h3>")} title="Alt başlık (H3)">
+              <Heading3 className="size-4" />
+            </ToolButton>
+            <Divider />
+            <ToolButton onClick={() => exec("bold")} title="Kalın (Ctrl+B)">
+              <Bold className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={() => exec("italic")} title="İtalik (Ctrl+I)">
+              <Italic className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={openLink} title="Bağlantı ekle">
+              <LinkIcon className="size-4" />
+            </ToolButton>
+            <Divider />
+            <ToolButton onClick={() => exec("insertUnorderedList")} title="Madde listesi">
+              <List className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={() => exec("insertOrderedList")} title="Numaralı liste">
+              <ListOrdered className="size-4" />
+            </ToolButton>
+            <ToolButton onClick={() => exec("formatBlock", "<blockquote>")} title="Alıntı">
+              <Quote className="size-4" />
+            </ToolButton>
+            <Divider />
+          </>
+        ) : null}
+        <ToolButton onClick={() => fileRef.current?.click()} title="Görsel ekle">
+          {uploading ? <Loader2 className="size-4 animate-spin" /> : <ImageIcon className="size-4" />}
+        </ToolButton>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onPickImage} />
+        <div className="ml-auto">
+          <ToolButton onClick={() => setCodeView((v) => !v)} title={codeView ? "Düzenleyiciye dön" : "HTML kodu"} active={codeView}>
+            <Code2 className="size-4" />
+          </ToolButton>
         </div>
       </div>
 
-      {/* Editor Body */}
-      {isCodeView ? (
+      {codeView ? (
         <textarea
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="HTML kodunu buraya yapıştırabilir veya düzenleyebilirsiniz..."
-          className="w-full bg-neutral-950 p-6 font-mono text-sm text-neutral-200 outline-none resize-y selection:bg-orange-500/30"
-          style={{ minHeight }}
+          spellCheck={false}
+          className="block min-h-[520px] w-full resize-y bg-stone-50 p-5 font-mono text-[13px] leading-relaxed text-stone-800 outline-none"
         />
       ) : (
         <div
           ref={editorRef}
           contentEditable
-          onInput={handleInput}
+          suppressContentEditableWarning
+          onInput={emit}
+          onBlur={saveSelection}
           data-placeholder={placeholder}
-          className="admin-editor-content w-full p-6 text-neutral-100 outline-none focus:ring-0 empty:before:text-neutral-500 empty:before:content-[attr(data-placeholder)]"
-          style={{ minHeight }}
+          className="admin-editor prose-yo min-h-[520px] px-6 py-6 md:px-10"
         />
       )}
 
-      {/* Footer stats */}
-      <div className="flex items-center justify-between border-t border-white/5 bg-neutral-950/60 px-4 py-2 text-[0.75rem] text-neutral-500">
-        <div className="flex items-center gap-3">
-          <span>Kelime: {value.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length}</span>
-          <span>Karakter: {value.replace(/<[^>]*>/g, "").length}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="inline-block size-1.5 rounded-full bg-emerald-500"></span>
-          <span>Zengin Metin Editörü Aktif</span>
-        </div>
+      <div className="flex items-center justify-between border-t border-stone-100 px-4 py-2 text-xs text-stone-400">
+        <span>
+          {words} kelime · yaklaşık {Math.max(1, Math.round(words / 180))} dk okuma
+        </span>
+        {uploading ? <span>Görsel yükleniyor…</span> : null}
       </div>
 
-      {/* Link Modal */}
-      {showLinkModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl border border-white/10 bg-neutral-900 p-6 shadow-2xl">
-            <h3 className="font-display text-base font-semibold text-white">Bağlantı (Link) Ekle</h3>
-            <p className="mt-1 text-xs text-neutral-400">
-              Yazıya tıklanabilir bir web linki ekleyin.
-            </p>
-
+      {linkOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          onMouseDown={(e) => e.target === e.currentTarget && setLinkOpen(false)}
+        >
+          <form
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+            onSubmit={(e) => {
+              e.preventDefault();
+              applyLink();
+            }}
+          >
+            <h3 className="font-display text-lg font-semibold">Bağlantı ekle</h3>
             <div className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-medium text-neutral-300">Görüntülenecek Metin</label>
+                <label className={adminLabel} htmlFor="link-url">
+                  Adres
+                </label>
                 <input
-                  type="text"
-                  value={linkText}
-                  onChange={(e) => setLinkText(e.target.value)}
-                  placeholder="Örn: Wikipedia Kaynağı"
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-neutral-950 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-orange-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-neutral-300">Hedef URL Adresi</label>
-                <input
-                  type="url"
+                  id="link-url"
+                  autoFocus
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
-                  placeholder="https://example.com"
-                  className="mt-1 w-full rounded-lg border border-white/10 bg-neutral-950 px-3 py-2 text-sm text-white placeholder-neutral-500 outline-none focus:border-orange-500"
+                  placeholder="/ya-ay-olmasaydi veya https://…"
+                  className={adminInput}
                 />
+                <p className="mt-1 text-xs text-stone-400">Site içi yazılar için sadece /yazi-adresi yazın.</p>
               </div>
+              {!savedRange.current || savedRange.current.collapsed ? (
+                <div>
+                  <label className={adminLabel} htmlFor="link-text">
+                    Görünen metin
+                  </label>
+                  <input
+                    id="link-text"
+                    value={linkText}
+                    onChange={(e) => setLinkText(e.target.value)}
+                    className={adminInput}
+                  />
+                </div>
+              ) : null}
             </div>
-
             <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowLinkModal(false)}
-                className="rounded-lg px-3 py-1.5 text-xs font-medium text-neutral-300 hover:bg-white/10"
-              >
-                İptal
+              <button type="button" onClick={() => setLinkOpen(false)} className={btnSecondary}>
+                Vazgeç
               </button>
-              <button
-                type="button"
-                onClick={handleApplyLink}
-                className="rounded-lg bg-orange-600 px-4 py-1.5 text-xs font-medium text-white hover:bg-orange-500"
-              >
-                Bağlantıyı Ekle
+              <button type="submit" className={btnPrimary}>
+                Ekle
               </button>
             </div>
-          </div>
+          </form>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }

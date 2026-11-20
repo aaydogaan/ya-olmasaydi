@@ -3,7 +3,6 @@ import { CtaBanner } from "@/components/home/CtaBanner";
 import { Sidebar } from "@/components/home/Sidebar";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PostCard } from "@/components/post/PostCard";
-import { POSTS } from "@/data/posts";
 import { getPublicAllPostsAction } from "@/lib/public-actions";
 
 const POSTS_PER_PAGE = 10;
@@ -14,10 +13,7 @@ export const Route = createFileRoute("/page/$page")({
     if (isNaN(pageNum) || pageNum < 1) throw notFound();
     if (pageNum === 1) throw redirect({ to: "/" });
 
-    const dbPosts = await getPublicAllPostsAction();
-    const allPosts = (dbPosts && dbPosts.length > 0 ? dbPosts : POSTS)
-      .slice()
-      .sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || ""));
+    const allPosts = await getPublicAllPostsAction();
     const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
 
     if (pageNum > totalPages) throw notFound();
@@ -34,15 +30,29 @@ export const Route = createFileRoute("/page/$page")({
   },
   head: ({ loaderData }) => {
     const pageNum = loaderData?.pageNum || 2;
+    const totalPages = loaderData?.totalPages || pageNum;
+    const title = `Tüm Yazılar - Sayfa ${pageNum} - Ya Olmasaydı`;
+    const description = `Ya Olmasaydı yazı arşivi, sayfa ${pageNum}/${totalPages}. Bilim, tarih, doğa ve kültür üzerine en ilginç "ya olmasaydı" senaryolarını keşfedin.`;
+    const canonical = `https://yaolmasaydi.com/page/${pageNum}`;
+    const links: { rel: string; href: string }[] = [
+      { rel: "canonical", href: canonical },
+      {
+        rel: "prev",
+        href: pageNum === 2 ? "https://yaolmasaydi.com/" : `https://yaolmasaydi.com/page/${pageNum - 1}`,
+      },
+    ];
+    if (pageNum < totalPages) {
+      links.push({ rel: "next", href: `https://yaolmasaydi.com/page/${pageNum + 1}` });
+    }
     return {
       meta: [
-        { title: `Yazılar - Sayfa ${pageNum} - Ya Olmasaydı` },
-        {
-          name: "description",
-          content: `Ya Olmasaydı blog içerikleri arşivi - Sayfa ${pageNum}. Dünyanın en ilginç 'ya olmasaydı' senaryolarını keşfedin.`,
-        },
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:url", content: canonical },
       ],
-      links: [{ rel: "canonical", href: `https://yaolmasaydi.com/page/${pageNum}` }],
+      links,
     };
   },
   component: PaginatedPage,

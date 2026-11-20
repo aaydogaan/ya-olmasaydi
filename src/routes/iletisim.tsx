@@ -1,8 +1,8 @@
-import { FormEvent, useState } from "react";
+import type { FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { PageHeader } from "@/components/PageHeader";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { openMailto } from "@/lib/utils";
 import { SITE } from "@/data/site";
 
 export const Route = createFileRoute("/iletisim")({
@@ -28,13 +28,15 @@ export const Route = createFileRoute("/iletisim")({
 });
 
 function ContactPage() {
-  const [sent, setSent] = useState(false);
-
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSent(true);
-    toast.success("İletiniz alındı. En kısa sürede döneceğiz.");
-    e.currentTarget.reset();
+    const f = new FormData(e.currentTarget);
+    const get = (k: string) => String(f.get(k) ?? "");
+    openMailto(SITE.email, get("subject") || "Ya Olmasaydı iletişim", {
+      "Ad": get("name"),
+      "E-posta": get("email"),
+      "Mesaj": get("message"),
+    });
   }
 
   return (
@@ -69,7 +71,9 @@ function ContactPage() {
             Gönder
           </button>
         </form>
-        {sent ? <p className="mt-4 text-sm text-cat-canli">Teşekkürler, mesajınız kaydedildi.</p> : null}
+        <p className="mt-3 text-xs text-muted">
+          Gönder'e bastığınızda e-posta uygulamanız bilgileriniz hazır şekilde açılır; tek yapmanız gereken göndermek.
+        </p>
       </div>
     </SiteLayout>
   );

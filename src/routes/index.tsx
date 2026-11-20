@@ -4,13 +4,15 @@ import { HeroCarousel } from "@/components/home/HeroCarousel";
 import { Sidebar } from "@/components/home/Sidebar";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { PostCard } from "@/components/post/PostCard";
-import { POSTS } from "@/data/posts";
 import { getPublicAllPostsAction } from "@/lib/public-actions";
+
+const POSTS_PER_PAGE = 10;
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const dbPosts = await getPublicAllPostsAction();
-    return { dbPosts };
+    const all = await getPublicAllPostsAction();
+    // Sadece ilk sayfayı gönder; tüm liste HTML'e gömülmesin
+    return { posts: all.slice(0, POSTS_PER_PAGE), total: all.length };
   },
   head: () => ({
     meta: [
@@ -43,15 +45,9 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const POSTS_PER_PAGE = 10;
-
 function Home() {
-  const { dbPosts } = Route.useLoaderData();
-  const allPosts = (dbPosts && dbPosts.length > 0 ? dbPosts : POSTS)
-    .slice()
-    .sort((a, b) => (b.publishedAt || "").localeCompare(a.publishedAt || ""));
-  const postsToShow = allPosts.slice(0, POSTS_PER_PAGE);
-  const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
+  const { posts: postsToShow, total } = Route.useLoaderData();
+  const totalPages = Math.ceil(total / POSTS_PER_PAGE);
 
   return (
     <SiteLayout>

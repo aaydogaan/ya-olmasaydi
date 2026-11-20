@@ -1,137 +1,155 @@
-import React from "react";
+import type { ReactNode } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import {
-  LayoutDashboard,
-  FileText,
-  PlusCircle,
-  ExternalLink,
-  LogOut,
-  Database,
-  Cloud,
-} from "lucide-react";
+import { ExternalLink, FileText, LogOut, PenLine } from "lucide-react";
 import { adminLogoutAction } from "@/lib/admin-actions";
+import { cn } from "@/lib/utils";
 
-interface AdminLayoutProps {
-  children: React.ReactNode;
-  activeTab?: "dashboard" | "posts" | "new-post";
-}
+type Tab = "posts" | "new-post" | "edit";
 
-export function AdminLayout({ children, activeTab = "dashboard" }: AdminLayoutProps) {
+const NAV: { tab: Tab; to: string; label: string; icon: typeof FileText }[] = [
+  { tab: "posts", to: "/admin", label: "Yazılar", icon: FileText },
+  { tab: "new-post", to: "/admin/yeni-yazi", label: "Yeni yazı", icon: PenLine },
+];
+
+export function AdminLayout({
+  children,
+  activeTab = "posts",
+}: {
+  children: ReactNode;
+  activeTab?: Tab;
+}) {
   const router = useRouter();
 
-  const handleLogout = async () => {
-    if (confirm("Yönetim panelinden çıkmak istediğinize emin misiniz?")) {
-      await adminLogoutAction();
-      router.navigate({ to: "/admin/login" as any });
-    }
-  };
+  async function logout() {
+    await adminLogoutAction();
+    router.navigate({ to: "/admin/login" as never });
+  }
 
   return (
-    <div className="min-h-screen bg-[#0d0e12] text-neutral-100 font-sans selection:bg-orange-500/30">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-white/10 bg-[#0d0e12]/80 px-6 backdrop-blur-md">
-        <div className="flex items-center gap-4">
-          <Link to="/" target="_blank" className="flex items-center gap-3 group">
-            <img
-              src="/images/logo.png"
-              alt="Ya Olmasaydı"
-              className="h-7 w-auto object-contain transition-transform group-hover:scale-105"
-            />
-            <span className="rounded-md bg-orange-500/10 px-2 py-0.5 text-[0.65rem] font-semibold text-orange-400 border border-orange-500/20">
-              YÖNETİM PANELİ
-            </span>
-          </Link>
+    <div className="min-h-screen bg-stone-100/70 font-sans text-stone-900 antialiased">
+      {/* Sol menü (masaüstü) */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-stone-200 bg-white lg:flex">
+        <div className="flex h-16 items-center gap-2.5 border-b border-stone-100 px-5">
+          <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-7 w-auto" />
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <nav className="flex-1 space-y-0.5 p-3">
+          {NAV.map(({ tab, to, label, icon: Icon }) => {
+            const active = activeTab === tab || (tab === "posts" && activeTab === "edit");
+            return (
+              <Link
+                key={tab}
+                to={to as never}
+                className={cn(
+                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                  active
+                    ? "bg-stone-100 font-semibold text-stone-900"
+                    : "text-stone-500 hover:bg-stone-50 hover:text-stone-900",
+                )}
+              >
+                <Icon className={cn("size-4", active ? "text-brand" : "")} />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="space-y-0.5 border-t border-stone-100 p-3">
           <a
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-neutral-300 hover:bg-white/10 hover:text-white transition-colors"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-stone-50 hover:text-stone-900"
           >
-            <ExternalLink className="size-3.5" />
-            <span>Siteyi Görüntüle</span>
+            <ExternalLink className="size-4" />
+            Siteyi aç
           </a>
-
           <button
             type="button"
-            onClick={handleLogout}
-            title="Çıkış Yap"
-            className="flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-400 hover:bg-red-500/20 transition-colors cursor-pointer"
+            onClick={logout}
+            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-stone-500 hover:bg-stone-50 hover:text-stone-900"
           >
-            <LogOut className="size-3.5" />
-            <span>Çıkış</span>
+            <LogOut className="size-4" />
+            Çıkış yap
           </button>
         </div>
+      </aside>
+
+      {/* Üst çubuk (mobil/tablet) */}
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200 bg-white/95 px-4 backdrop-blur lg:hidden">
+        <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-6 w-auto" />
+        <nav className="flex items-center gap-1">
+          {NAV.map(({ tab, to, label }) => (
+            <Link
+              key={tab}
+              to={to as never}
+              className={cn(
+                "rounded-md px-2.5 py-1.5 text-sm",
+                activeTab === tab ? "bg-stone-100 font-semibold" : "text-stone-500",
+              )}
+            >
+              {label}
+            </Link>
+          ))}
+          <button
+            type="button"
+            onClick={logout}
+            aria-label="Çıkış yap"
+            className="rounded-md p-2 text-stone-500 hover:bg-stone-100"
+          >
+            <LogOut className="size-4" />
+          </button>
+        </nav>
       </header>
 
-      {/* Main Container */}
-      <div className="flex min-h-[calc(100vh-4rem)]">
-        {/* Sidebar */}
-        <aside className="w-64 border-r border-white/10 bg-neutral-950/40 p-4 hidden md:flex md:flex-col md:justify-between">
-          <div className="space-y-1">
-            <Link
-              to={"/admin" as any}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                activeTab === "dashboard"
-                  ? "bg-gradient-to-r from-orange-500/20 to-amber-500/10 text-orange-400 border border-orange-500/30"
-                  : "text-neutral-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <LayoutDashboard className="size-4" />
-              <span>Dashboard</span>
-            </Link>
-
-            <Link
-              to={"/admin/yeni-yazi" as any}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                activeTab === "new-post"
-                  ? "bg-gradient-to-r from-orange-500/20 to-amber-500/10 text-orange-400 border border-orange-500/30"
-                  : "text-neutral-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <PlusCircle className="size-4" />
-              <span>Yeni Yazı Yaz</span>
-            </Link>
-
-            <Link
-              to={"/admin" as any}
-              className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
-                activeTab === "posts"
-                  ? "bg-gradient-to-r from-orange-500/20 to-amber-500/10 text-orange-400 border border-orange-500/30"
-                  : "text-neutral-400 hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <FileText className="size-4" />
-              <span>Tüm Yazılar</span>
-            </Link>
-          </div>
-
-          {/* Panel Bilgileri (PostgreSQL & Cloudflare R2 Status) */}
-          <div className="pt-6 border-t border-white/10 space-y-2.5">
-            <div className="px-1 text-[0.65rem] font-semibold uppercase tracking-wider text-neutral-500">
-              Panel Bilgileri
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-400">
-                <Database className="size-3.5 shrink-0" />
-                <span className="font-medium">PostgreSQL: Aktif</span>
-              </div>
-              <div className="flex items-center gap-2 rounded-xl border border-blue-500/20 bg-blue-500/10 px-3 py-2 text-xs text-blue-400">
-                <Cloud className="size-3.5 shrink-0" />
-                <span className="font-medium">Cloudflare R2 CDN</span>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        {/* Content Area */}
-        <main className="flex-1 p-6 md:p-8 max-w-7xl mx-auto w-full">
-          {children}
-        </main>
-      </div>
+      <main className="lg:pl-60">{children}</main>
     </div>
+  );
+}
+
+/** Admin sayfalarında ortak başlık satırı */
+export function AdminPageHeader({
+  title,
+  description,
+  actions,
+  back,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
+  back?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        {back}
+        <h1 className="font-display text-2xl font-semibold tracking-tight">{title}</h1>
+        {description ? <p className="mt-1 text-sm text-stone-500">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+export const adminInput =
+  "w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 outline-none transition focus:border-stone-400 focus:ring-4 focus:ring-stone-100";
+
+export const adminLabel = "mb-1.5 block text-[0.8rem] font-medium text-stone-700";
+
+export const btnPrimary =
+  "inline-flex items-center justify-center gap-2 rounded-lg bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-800 disabled:opacity-50";
+
+export const btnSecondary =
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-50 disabled:opacity-50";
+
+export function StatusBadge({ published }: { published: boolean }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
+        published ? "bg-emerald-50 text-emerald-700" : "bg-stone-100 text-stone-600",
+      )}
+    >
+      <span className={cn("size-1.5 rounded-full", published ? "bg-emerald-500" : "bg-stone-400")} />
+      {published ? "Yayında" : "Taslak"}
+    </span>
   );
 }

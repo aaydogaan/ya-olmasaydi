@@ -7,30 +7,38 @@ import { formatRelativeTr, heroPosts, POSTS, type Post } from "@/data/posts";
 import { AUTHORS, getCategory } from "@/data/site";
 import { cn } from "@/lib/utils";
 
-function shuffleArray<T>(arr: T[]): T[] {
-  const shuffled = [...arr];
-  for (let i = shuffled.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+/** Güne göre sabit karıştırma: sunucu ve tarayıcı aynı sırayı üretir,
+ *  sayfa açıldıktan sonra kartlar yer değiştirmez. Her gün farklı sıra. */
+function dailyShuffle<T>(arr: T[]): T[] {
+  const day = new Date().toISOString().slice(0, 10);
+  let seed = 0;
+  for (const ch of day) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  return shuffled;
+  return out;
 }
 
+function pickSlides(): Post[] {
+  const withImage = POSTS.filter((p) => p.image);
+  return withImage.length > 0 ? dailyShuffle(withImage).slice(0, 14) : heroPosts();
+}
+
+const SLIDE_MS = 5500;
+const TRANSITION = "transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1)";
+
 export function HeroCarousel() {
-  const [basePosts, setBasePosts] = useState<Post[]>(() => heroPosts());
+  const [basePosts] = useState<Post[]>(pickSlides);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
-
-  // Shuffle posts on client-side mount for random mixed variety
-  useEffect(() => {
-    const candidatePosts = POSTS.filter((p) => p.image);
-    const randomized = shuffleArray(candidatePosts).slice(0, 16);
-    if (randomized.length > 0) {
-      setBasePosts(randomized);
-    }
-  }, []);
 
   const totalOriginal = basePosts.length;
   // Clone the first 4 items to the end for seamless looping
@@ -39,10 +47,12 @@ export function HeroCarousel() {
   // Auto slide every 4.5 seconds (one article at a time)
   useEffect(() => {
     if (isPaused || totalOriginal === 0) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = window.setInterval(() => {
+      if (document.hidden) return;
       setCurrentIndex((prev) => prev + 1);
       setIsTransitioning(true);
-    }, 4500);
+    }, SLIDE_MS);
 
     return () => window.clearInterval(interval);
   }, [isPaused, totalOriginal]);
@@ -138,12 +148,12 @@ export function HeroCarousel() {
         onTouchEnd={handleTouchEnd}
       >
         <div
-          className="flex gap-2.5 md:gap-3.5"
+          className="flex"
           style={{
             transform: `translateX(calc(-${currentIndex} * (100% + var(--carousel-gap, 14px)) / var(--carousel-cols)))`,
-            transition: isTransitioning
-              ? "transform 650ms cubic-bezier(0.25, 1, 0.5, 1)"
-              : "none",
+            transition: isTransitioning ? TRANSITION : "none",
+            willChange: "transform",
+            gap: "var(--carousel-gap)",
           }}
           onTransitionEnd={handleTransitionEnd}
         >
@@ -158,8 +168,8 @@ export function HeroCarousel() {
                 <Link
                   to="/$slug"
                   params={{ slug: slide.slug }}
-                  className="relative block size-full overflow-hidden rounded-[14px] border-[2.5px] border-white shadow-md group transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                  style={{ aspectRatio: "1 / 0.94" }}
+                  className="group relative block size-full overflow-hidden rounded-2xl bg-neutral-900 shadow-md transition-shadow duration-300 hover:shadow-xl"
+                  style={{ aspectRatio: "4 / 3.3" }}
                 >
                   <Cover
                     category={slide.category}
@@ -168,26 +178,28 @@ export function HeroCarousel() {
                     image={slide.image}
                     mark={false}
                     zoomOnHover={false}
+                    priority={i < 4}
+                    className="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/30 to-transparent p-3.5 text-inverse md:p-4">
+                  <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/25 to-transparent p-4 text-inverse md:p-6">
                     <span
-                      className="cat-pill text-[9px] px-2 py-0.5 mb-1.5 w-fit"
+                      className="cat-pill mb-2 w-fit"
                       data-cat={slide.category}
                     >
                       {cat?.name}
                     </span>
-                    <h3 className="font-display text-[1.05rem] leading-snug font-semibold text-white drop-shadow-sm md:text-[1.22rem] line-clamp-2">
+                    <h3 className="font-display text-[1.3rem] leading-tight font-semibold text-white drop-shadow-sm line-clamp-2 md:text-[1.6rem] xl:text-[1.85rem]">
                       {slide.title}
                     </h3>
 
                     {/* Author Info */}
-                    <div className="mt-2.5 flex items-center gap-2">
-                      <Avatar slug={slide.author} size={30} link={false} />
-                      <div className="text-[0.72rem] leading-tight text-white">
+                    <div className="mt-3 flex items-center gap-2.5">
+                      <Avatar slug={slide.author} size={34} link={false} />
+                      <div className="text-[0.8rem] leading-tight text-white">
                         <p className="font-medium italic text-white/90">
                           tarafından {author?.name || "Recep Aydoğan"}
                         </p>
-                        <p className="text-[0.68rem] text-white/75 mt-0.5">
+                        <p className="text-[0.74rem] text-white/75 mt-0.5">
                           {formatRelativeTr(slide.publishedAt)}
                         </p>
                       </div>

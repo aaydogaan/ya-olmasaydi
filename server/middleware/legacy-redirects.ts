@@ -28,8 +28,9 @@ export default defineEventHandler((event) => {
     return sendRedirect(event, "/sitemap.xml", 301);
   }
 
-  if (pathname.endsWith("/feed") || pathname.endsWith("/feed/")) {
-    return sendRedirect(event, "/sitemap.xml", 301);
+  // WordPress RSS adresleri -> yeni RSS akışı
+  if (pathname === "/feed" || pathname === "/feed/" || pathname.endsWith("/feed") || pathname.endsWith("/feed/")) {
+    return sendRedirect(event, "/rss.xml", 301);
   }
 
   // 3. Eski WP kategorileri artık bağımsız sayfa

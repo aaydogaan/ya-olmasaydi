@@ -50,14 +50,14 @@ export function Header({
             <IconMenu className="size-5" />
           </button>
 
-          <nav className="min-w-0 flex-1 flex justify-end pr-4">
-            <ul className="flex items-center gap-6">
+          <nav className="min-w-0 flex-1 flex justify-end pr-2 xl:pr-4">
+            <ul className="flex items-center gap-4 xl:gap-6">
               {NAV_LEFT.map((item) => (
                 <li key={item.slug}>
                   <Link
                     to="/kategori/$slug"
                     params={{ slug: item.slug }}
-                    className="font-display text-[0.925rem] font-semibold tracking-tight whitespace-nowrap text-fg hover:text-accent transition-colors"
+                    className="font-display text-[0.875rem] xl:text-[0.925rem] font-semibold tracking-tight whitespace-nowrap text-fg hover:text-accent transition-colors"
                   >
                     {item.name}
                   </Link>
@@ -68,20 +68,20 @@ export function Header({
         </div>
 
         {/* Center Logo */}
-        <div className="shrink-0 px-4">
+        <div className="shrink-0 px-2 xl:px-4">
           <Logo width={128} />
         </div>
 
         {/* Right Side: Right Navigation (Aligned from center logo outwards) & Actions */}
-        <div className="flex min-w-0 flex-1 items-center justify-end gap-5">
-          <nav className="min-w-0 flex-1 flex justify-start pl-4">
-            <ul className="flex items-center gap-6">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-3 xl:gap-5">
+          <nav className="min-w-0 flex-1 flex justify-start pl-2 xl:pl-4">
+            <ul className="flex items-center gap-4 xl:gap-6">
               {NAV_RIGHT.map((item) => (
                 <li key={item.slug}>
                   <Link
                     to="/kategori/$slug"
                     params={{ slug: item.slug }}
-                    className="font-display text-[0.925rem] font-semibold tracking-tight whitespace-nowrap text-fg hover:text-accent transition-colors"
+                    className="font-display text-[0.875rem] xl:text-[0.925rem] font-semibold tracking-tight whitespace-nowrap text-fg hover:text-accent transition-colors"
                   >
                     {item.name}
                   </Link>
@@ -105,7 +105,7 @@ export function Header({
               className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-display text-[0.75rem] font-semibold tracking-wide whitespace-nowrap text-inverse hover:bg-neutral-800 transition-colors shadow-xs"
             >
               <IconUser className="size-3.5" />
-              <span>Yazar Ol</span>
+              <span className="sr-only xl:not-sr-only">Yazar Ol</span>
             </Link>
           </div>
         </div>

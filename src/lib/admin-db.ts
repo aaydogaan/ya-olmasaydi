@@ -5,7 +5,7 @@ import { CATEGORIES, AUTHORS } from "@/data/site";
 const connectionString = process.env.DATABASE_URL;
 
 let pool: pg.Pool | null = null;
-function getPool() {
+export function getPool() {
   if (!pool && connectionString) {
     pool = new pg.Pool({
       connectionString,

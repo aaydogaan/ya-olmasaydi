@@ -1,6 +1,4 @@
-import { FormEvent, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import {
   IconFacebook,
   IconInstagram,
@@ -44,19 +42,6 @@ function SocialRow({ filled = false }: { filled?: boolean }) {
 }
 
 export function Footer() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-
-  function subscribe(e: FormEvent) {
-    e.preventDefault();
-    if (!name.trim() || !email.trim()) {
-      toast.error("İsim ve e-posta gerekli.");
-      return;
-    }
-    toast.success("Abone oldunuz. Keşfedilmeyi bekleyen senaryolar yolda.");
-    setName("");
-    setEmail("");
-  }
 
   return (
     <footer className="mt-8 bg-paper text-fg border-t border-line/60">
@@ -236,30 +221,18 @@ export function Footer() {
         <div>
           <h3 className="font-display text-base font-semibold">Bülten</h3>
           <p className="mb-4 text-sm text-dim">Keşfedilmeyi bekleyen senaryolar posta kutunda!</p>
-          <form onSubmit={subscribe} className="space-y-3">
-            <label className="block text-sm">
-              İsim *
-              <input
-                className="input-line"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </label>
-            <label className="block text-sm">
-              E-posta adresi *
-              <input
-                type="email"
-                className="input-line"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </label>
-            <button type="submit" className="btn-black w-full cursor-pointer">
-              Abone ol!
-            </button>
-          </form>
+          <div className="rounded-xl border border-line bg-paper p-4 text-sm text-dim">
+            <p className="font-medium text-fg">E-posta bülteni yakında.</p>
+            <p className="mt-1">O zamana kadar yeni yazıları kaçırmamak için bizi Instagram'da takip edin.</p>
+            <a
+              href={SITE.social.instagram}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-black mt-3 inline-flex w-full justify-center"
+            >
+              @yaolmasaydicom
+            </a>
+          </div>
           <a
             href={`mailto:${SITE.email}`}
             className="mt-5 flex items-center gap-2 text-sm text-dim hover:text-fg"
