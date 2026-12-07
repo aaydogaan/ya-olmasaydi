@@ -11,6 +11,7 @@ import { POSTS, type Post } from "@/data/posts";
 import { CATEGORIES, AUTHORS, type AuthorSlug, type CategorySlug } from "@/data/site";
 import { getPool } from "./admin-db";
 import { plainExcerpt } from "./content-html";
+import type { PostSummary } from "./post-format";
 
 export type PublicPost = Omit<Post, "content">;
 
@@ -31,7 +32,7 @@ async function fetchDbPosts(): Promise<PublicPost[] | null> {
   const run = (async () => {
     const res = await pool.query(`
       SELECT DISTINCT ON (p.id)
-             p.id, p.slug, p.title, p.excerpt, p.cover_image, p.published_at,
+             p.id, p.slug, p.title, p.excerpt, p.cover_image, p.published_at, p.updated_at,
              p.comment_count, p.seo_title, p.seo_description, p.seo_focus_keyword,
              c.slug AS category_slug, a.slug AS author_slug,
              left(p.content, 6000) AS content_head,
@@ -72,6 +73,7 @@ async function fetchDbPosts(): Promise<PublicPost[] | null> {
       publishedAt: r.published_at
         ? new Date(r.published_at).toISOString().slice(0, 10)
         : new Date().toISOString().slice(0, 10),
+      updatedAt: r.updated_at ? new Date(r.updated_at).toISOString().slice(0, 10) : undefined,
       comments: Number(r.comment_count || 0),
       excerpt,
       image: r.cover_image || st?.image || null,
@@ -144,4 +146,58 @@ export async function searchPublicPosts(q: string, limit = 50): Promise<PublicPo
     .filter((x) => x.score > 0)
     .sort((a, b) => b.score - a.score || byDate(a.p, b.p));
   return scored.slice(0, limit).map((x) => x.p);
+}
+
+export type SiteLists = {
+  slides: PostSummary[];
+  featured: PostSummary[];
+  latest: PostSummary[];
+  editorPicks: PostSummary[];
+  liked: PostSummary[];
+};
+
+const summarize = (p: PublicPost): PostSummary => ({
+  slug: p.slug,
+  title: p.title,
+  category: p.category,
+  author: p.author,
+  publishedAt: p.publishedAt,
+  image: p.image ?? null,
+  readMinutes: p.readMinutes,
+});
+
+/** Güne göre sabit karıştırma: aynı gün herkes aynı sırayı görür */
+function dailyShuffle<T>(arr: T[]): T[] {
+  const day = new Date().toISOString().slice(0, 10);
+  let seed = 0;
+  for (const ch of day) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const out = [...arr];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+/**
+ * Slider, sidebar ve footer listeleri. Admin panelinden eklenen yazılar da
+ * buraya otomatik girer (statik POSTS listesine bağlı değil).
+ */
+export async function getSiteLists(): Promise<SiteLists> {
+  const posts = await getAllPublicPosts(); // yeniden eskiye
+  const withImage = posts.filter((p) => p.image);
+  const popular = [...posts].sort((a, b) => b.comments - a.comments || byDate(a, b));
+  const flagged = posts.filter((p) => p.hero);
+  const picks = (flagged.length >= 3 ? flagged : posts.slice(4)).slice(0, 3);
+  return {
+    slides: dailyShuffle(withImage.length > 0 ? withImage : posts).slice(0, 14).map(summarize),
+    featured: popular.slice(0, 4).map(summarize),
+    latest: posts.slice(0, 4).map(summarize),
+    editorPicks: picks.map(summarize),
+    liked: popular.slice(4, 7).map(summarize),
+  };
 }

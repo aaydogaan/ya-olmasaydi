@@ -20,13 +20,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Hazır olun, dünyanın en ilginç hikayeleri sizlerle! Bilim, tarih, kültür ve evren hakkında 'Ya Olmasaydı' serisinde sıra dışı alternatif senaryoları keşfedin.",
+          "Elektrik, Ay ya da internet olmasaydı ne olurdu? Bilim, tarih, doğa ve kültür üzerine düşündüren “ya olmasaydı” senaryoları Ya Olmasaydı'da.",
       },
       { property: "og:title", content: "Ya Olmasaydı - Dünyanın En İlginç Alternatif Senaryoları" },
       {
         property: "og:description",
         content:
-          "Hazır olun, dünyanın en ilginç hikayeleri sizlerle! Bilim, tarih, kültür ve evren hakkında 'Ya Olmasaydı' serisinde sıra dışı alternatif senaryoları keşfedin.",
+          "Elektrik, Ay ya da internet olmasaydı ne olurdu? Bilim, tarih, doğa ve kültür üzerine düşündüren “ya olmasaydı” senaryoları Ya Olmasaydı'da.",
       },
       { property: "og:url", content: "https://yaolmasaydi.com/" },
       { property: "og:type", content: "website" },
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/")({
       {
         name: "twitter:description",
         content:
-          "Hazır olun, dünyanın en ilginç hikayeleri sizlerle! Bilim, tarih, kültür ve evren hakkında 'Ya Olmasaydı' serisinde sıra dışı alternatif senaryoları keşfedin.",
+          "Elektrik, Ay ya da internet olmasaydı ne olurdu? Bilim, tarih, doğa ve kültür üzerine düşündüren “ya olmasaydı” senaryoları Ya Olmasaydı'da.",
       },
       { name: "twitter:image", content: "https://yaolmasaydi.com/og.jpg" },
     ],
@@ -83,20 +83,22 @@ function Home() {
                     1
                   </span>
 
-                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => i + 2)
-                    .filter((p) => p <= totalPages)
-                    .map((p) => (
-                      <Link
-                        key={p}
-                        to={"/page/$page" as any}
-                        params={{ page: String(p) } as any}
-                        className="inline-flex size-9 items-center justify-center rounded-lg border border-line bg-paper text-xs font-semibold text-fg hover:border-fg transition-colors"
-                      >
-                        {p}
-                      </Link>
+                  {Array.from({ length: Math.min(totalPages - 1, 4) }, (_, i) => i + 2)
+                    .concat(totalPages > 5 ? [totalPages] : [])
+                    .map((p, idx, arr) => (
+                      <span key={p} className="inline-flex items-center gap-2">
+                        {idx > 0 && p - arr[idx - 1] > 1 && (
+                          <span className="text-xs text-muted">...</span>
+                        )}
+                        <Link
+                          to={"/page/$page" as any}
+                          params={{ page: String(p) } as any}
+                          className="inline-flex size-9 items-center justify-center rounded-lg border border-line bg-paper text-xs font-semibold text-fg hover:border-fg transition-colors"
+                        >
+                          {p}
+                        </Link>
+                      </span>
                     ))}
-
-                  {totalPages > 6 && <span className="text-xs text-muted">...</span>}
 
                   <Link
                     to={"/page/$page" as any}

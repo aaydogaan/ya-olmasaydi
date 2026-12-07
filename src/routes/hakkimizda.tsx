@@ -34,10 +34,15 @@ function AboutPage() {
         </p>
         <div className="my-6 overflow-hidden rounded-2xl border border-line/60 shadow-md">
           <img
-            src="/images/birincilik.jpg"
+            src="/images/birincilik-1200.webp"
+            srcSet="/images/birincilik-600.webp 600w, /images/birincilik-1200.webp 1200w"
+            sizes="(min-width: 768px) 720px, 100vw"
+            width={1200}
+            height={1200}
             alt="TRT Geleceğin İletişimcileri Birincilik Ödülü"
             className="w-full h-auto object-cover"
             loading="lazy"
+            decoding="async"
           />
         </div>
 

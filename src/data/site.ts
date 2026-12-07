@@ -145,6 +145,8 @@ export const AUTHORS: Record<
     role: string;
     bio: string;
     avatar: string;
+    /** Yazarın kendi profilleri (E-E-A-T için Person.sameAs) */
+    sameAs: string[];
   }
 > = {
   recep: {
@@ -154,6 +156,7 @@ export const AUTHORS: Record<
     role: "Kurucu & Yazar",
     bio: "Ya Olmasaydı kurucusu. Tasarım, içerik, SEO ve teknik altyapı.",
     avatar: "/images/Recep-rastgel.webp",
+    sameAs: ["https://www.instagram.com/recepaydogaann/"],
   },
   selman: {
     slug: "selman",
@@ -162,6 +165,7 @@ export const AUTHORS: Record<
     role: "Tasarım & Yazar",
     bio: "Ya Olmasaydı görsel tasarım ve içerik yazarı.",
     avatar: "/images/selman-rastgel.webp",
+    sameAs: ["https://www.instagram.com/_selmanaydgn/"],
   },
 };
 

@@ -5,6 +5,7 @@ import { Avatar } from "@/components/post/Avatar";
 import { PostCard } from "@/components/post/PostCard";
 import { getAuthorPostsAction } from "@/lib/public-actions";
 import { AUTHORS, type AuthorSlug } from "@/data/site";
+import { clampDescription } from "@/lib/seo";
 
 export const Route = createFileRoute("/author/$slug")({
   loader: async ({ params }) => {
@@ -16,17 +17,22 @@ export const Route = createFileRoute("/author/$slug")({
   head: ({ loaderData }) => {
     const author = loaderData?.author;
     if (!author) return {};
+    const posts = loaderData?.posts ?? [];
+    const url = `https://yaolmasaydi.com/author/${author.slug}`;
+    const description = clampDescription(
+      `${author.name} (${author.role}) tarafından yazılan ${posts.length} "ya olmasaydı" senaryosu. ${author.bio}`,
+    );
     return {
       meta: [
         { title: `${author.name} Yazıları - Ya Olmasaydı` },
         {
           name: "description",
-          content: `${author.name} tarafından kaleme alınan tüm yazılar ve senaryolar.`,
+          content: description,
         },
         { property: "og:title", content: `${author.name} Yazıları - Ya Olmasaydı` },
         {
           property: "og:description",
-          content: `${author.name} tarafından kaleme alınan tüm yazılar ve senaryolar.`,
+          content: description,
         },
         {
           property: "og:url",
@@ -41,31 +47,48 @@ export const Route = createFileRoute("/author/$slug")({
         { name: "twitter:title", content: `${author.name} Yazıları - Ya Olmasaydı` },
         {
           name: "twitter:description",
-          content: `${author.name} tarafından kaleme alınan tüm yazılar ve senaryolar.`,
+          content: description,
         },
         {
           name: "twitter:image",
           content: `https://yaolmasaydi.com${author.avatar}`,
         },
       ],
-      links: [
-        { rel: "canonical", href: `https://yaolmasaydi.com/author/${author.slug}` },
-      ],
+      links: [{ rel: "canonical", href: `https://yaolmasaydi.com/author/${author.slug}` }],
       scripts: [
         {
           type: "application/ld+json",
           children: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "ProfilePage",
-            url: `https://yaolmasaydi.com/author/${author.slug}`,
-            mainEntity: {
-              "@type": "Person",
-              name: author.name,
-              jobTitle: author.role,
-              description: author.bio,
-              image: `https://yaolmasaydi.com${author.avatar}`,
-              worksFor: { "@id": "https://yaolmasaydi.com/#organization" },
-            },
+            "@graph": [
+              {
+                "@type": "ProfilePage",
+                url,
+                mainEntity: {
+                  "@type": "Person",
+                  "@id": `${url}#person`,
+                  url,
+                  sameAs: author.sameAs,
+                  name: author.name,
+                  jobTitle: author.role,
+                  description: author.bio,
+                  image: `https://yaolmasaydi.com${author.avatar}`,
+                  worksFor: { "@id": "https://yaolmasaydi.com/#organization" },
+                },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  {
+                    "@type": "ListItem",
+                    position: 1,
+                    name: "Anasayfa",
+                    item: "https://yaolmasaydi.com/",
+                  },
+                  { "@type": "ListItem", position: 2, name: author.name, item: url },
+                ],
+              },
+            ],
           }),
         },
       ],

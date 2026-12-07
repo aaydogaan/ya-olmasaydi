@@ -3,7 +3,20 @@ import { getAdminPost } from "./admin-db";
 import { getPost } from "@/data/posts";
 import { getCategory, type AuthorSlug, type CategorySlug } from "@/data/site";
 import { normalizeContentHtml, plainExcerpt } from "./content-html";
-import { getAllPublicPosts, searchPublicPosts, type PublicPost } from "./public-posts";
+import { getAllPublicPosts, getSiteLists, searchPublicPosts, type PublicPost } from "./public-posts";
+import type { CommentItem } from "./post-format";
+
+type RawComment = { slug?: string; author?: string; content?: string; date: string };
+
+/** Yazının (eski WordPress) yorumları; dosyanın tamamı sadece sunucuda kalır */
+async function getPostComments(slug: string): Promise<CommentItem[]> {
+  const { default: all } = (await import("@/data/wp-comments.json")) as { default: RawComment[] };
+  const key = slug.trim().toLowerCase();
+  return all
+    .filter((c) => (c.slug || "").trim().toLowerCase() === key && c.content?.trim())
+    .map((c) => ({ name: c.author || "Ziyaretçi", text: c.content!.trim(), at: c.date }))
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
 
 async function withTimeout<T>(promise: Promise<T>, ms = 1500): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -77,7 +90,8 @@ export const getPublicPostAction = createServerFn({ method: "GET" })
       post = { ...rest, content: normalizeContentHtml(POST_CONTENT[slug] ?? "") };
     }
 
-    return { post, related: pickRelated(all, post.slug, post.category) };
+    const comments = await getPostComments(post.slug);
+    return { post, comments, related: pickRelated(all, post.slug, post.category) };
   });
 
 export const getPublicAllPostsAction = createServerFn({ method: "GET" }).handler(async () => {
@@ -106,3 +120,8 @@ export const searchPostsAction = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     return await searchPublicPosts(data.q, data.limit);
   });
+
+/** Slider, sidebar ve footer listeleri (DB + statik yedek, hafif özetler) */
+export const getSiteListsAction = createServerFn({ method: "GET" }).handler(async () => {
+  return await getSiteLists();
+});

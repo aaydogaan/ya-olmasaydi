@@ -7,9 +7,10 @@ import { Avatar } from "@/components/post/Avatar";
 import { CommentBox } from "@/components/post/CommentBox";
 import { Cover } from "@/components/post/Cover";
 import { ShareIcons } from "@/components/post/ShareIcons";
-import { formatRelativeTr, readTime } from "@/data/posts";
+import { formatRelativeTr, readTime } from "@/lib/post-format";
 import { AUTHORS, SITE, getCategory } from "@/data/site";
 import { getPublicPostAction } from "@/lib/public-actions";
+import { clampDescription, seoTitle } from "@/lib/seo";
 import { coverUrl } from "@/lib/utils";
 
 export const Route = createFileRoute("/$slug")({
@@ -21,20 +22,17 @@ export const Route = createFileRoute("/$slug")({
   head: ({ loaderData }) => {
     const post = loaderData?.post;
     if (!post) return {};
-    const title = post.seo?.title || `${post.title} - Ya Olmasaydı`;
-    const desc =
+    const title = seoTitle(post.seo?.title || post.title);
+    const desc = clampDescription(
       post.seo?.description ||
-      post.excerpt ||
-      `${post.title} senaryosunu ve detaylarını Ya Olmasaydı'da keşfedin.`;
+        post.excerpt ||
+        `${post.title} senaryosunu ve detaylarını Ya Olmasaydı'da keşfedin.`,
+    );
     const imgUrl = coverUrl(post.image) ?? "https://yaolmasaydi.com/og.jpg";
     const modified = (post as { updatedAt?: string }).updatedAt || post.publishedAt;
     const canonical = `https://yaolmasaydi.com/${post.slug}`;
     const cat = getCategory(post.category);
-    const authorObj = AUTHORS[post.author as keyof typeof AUTHORS] || {
-      name: "Recep Aydoğan",
-      slug: "recep",
-      role: "Kurucu & Yazar",
-    };
+    const authorObj = AUTHORS[post.author as keyof typeof AUTHORS] || AUTHORS.recep;
 
     const jsonLd = {
       "@context": "https://schema.org",
@@ -55,11 +53,13 @@ export const Route = createFileRoute("/$slug")({
           mainEntityOfPage: canonical,
           articleSection: cat?.name || "Genel",
           keywords: (post.tags || []).join(", "),
+          commentCount: loaderData.comments.length,
           author: {
             "@type": "Person",
             name: authorObj.name,
             url: `https://yaolmasaydi.com/author/${authorObj.slug}`,
             jobTitle: authorObj.role,
+            sameAs: authorObj.sameAs,
           },
           publisher: {
             "@type": "Organization",
@@ -139,7 +139,7 @@ export const Route = createFileRoute("/$slug")({
 });
 
 function PostPage() {
-  const { post, related } = Route.useLoaderData();
+  const { post, related, comments } = Route.useLoaderData();
   const [q, setQ] = useState("");
   const navigate = useNavigate();
 
@@ -149,14 +149,7 @@ function PostPage() {
   }
 
   const cat = getCategory(post.category);
-  const author = AUTHORS[post.author as keyof typeof AUTHORS] || {
-    name: "Recep Aydoğan",
-    role: "Kurucu & Yazar",
-    bio: "Ya Olmasaydı kurucusu. Tasarım, içerik, SEO ve teknik altyapı.",
-    slug: "recep",
-    initials: "RA",
-    avatar: "/images/Recep-rastgel.webp",
-  };
+  const author = AUTHORS[post.author as keyof typeof AUTHORS] || AUTHORS.recep;
   const minutes = readTime(post);
 
   const bottomRelated = related;
@@ -213,7 +206,9 @@ function PostPage() {
                 </Link>
               </span>
               <time dateTime={post.publishedAt}>{formatRelativeTr(post.publishedAt)}</time>
-              <span>{post.comments} Yorumlar</span>
+              <a href="#yorumlar" className="hover:underline">
+                {comments.length} Yorum
+              </a>
               <span className="inline-flex items-center gap-1">
                 <IconClock className="size-3.5" />
                 {minutes} dk
@@ -231,9 +226,15 @@ function PostPage() {
             <div className="prose-yo" dangerouslySetInnerHTML={{ __html: post.content }} />
             <div className="mt-8 flex flex-wrap gap-2">
               {post.tags.map((t: string) => (
-                <span key={t} className="rounded-full bg-paper px-3 py-1 text-xs text-dim">
-                  {t}
-                </span>
+                <Link
+                  key={t}
+                  to="/ara"
+                  search={{ q: t }}
+                  rel="tag"
+                  className="rounded-full bg-paper px-3 py-1 text-xs text-dim hover:bg-line/60 hover:text-fg transition-colors"
+                >
+                  #{t}
+                </Link>
               ))}
             </div>
 
@@ -241,7 +242,13 @@ function PostPage() {
             <div className="mt-10 flex items-center gap-4 rounded-xl bg-paper p-5 border border-line/60">
               <Avatar slug={post.author} size={64} />
               <div>
-                <p className="font-display text-lg font-semibold">{author.name}</p>
+                <Link
+                  to="/author/$slug"
+                  params={{ slug: author.slug }}
+                  className="font-display text-lg font-semibold hover:text-accent"
+                >
+                  {author.name}
+                </Link>
                 <p className="text-xs text-muted font-medium">{author.role}</p>
                 <p className="mt-1.5 text-sm text-dim leading-relaxed">{author.bio}</p>
               </div>
@@ -249,9 +256,9 @@ function PostPage() {
 
             {/* Benzer Yazılar (Bottom Section - 4 Posts) */}
             <div className="mt-12 border-t border-line/80 pt-8">
-              <h3 className="mb-6 font-display text-xl font-semibold text-fg">
+              <h2 className="mb-6 font-display text-xl font-semibold text-fg">
                 Benzer Yazılar
-              </h3>
+              </h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {bottomRelated.map((p) => {
                   const rCat = getCategory(p.category);
@@ -285,9 +292,9 @@ function PostPage() {
                           >
                             {rCat?.name}
                           </span>
-                          <h4 className="font-display text-sm font-bold text-fg leading-snug group-hover:text-accent line-clamp-2">
+                          <h3 className="font-display text-sm font-bold text-fg leading-snug group-hover:text-accent line-clamp-2">
                             {p.title}
-                          </h4>
+                          </h3>
                         </div>
                         <p className="mt-2 text-[0.72rem] text-muted">
                           {AUTHORS[p.author]?.name || "Recep Aydoğan"} · {formatRelativeTr(p.publishedAt)}
@@ -300,7 +307,7 @@ function PostPage() {
             </div>
 
             {/* Comments Box */}
-            <CommentBox slug={post.slug} seed={post.comments} />
+            <CommentBox comments={comments} />
           </div>
 
           {/* Right Sidebar */}

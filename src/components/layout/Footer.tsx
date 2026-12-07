@@ -7,7 +7,7 @@ import {
   IconX,
 } from "@/components/icons";
 import { Logo } from "@/components/Logo";
-import { editorPicks, likedPosts } from "@/data/posts";
+import { useSiteLists } from "@/lib/use-site-lists";
 import { AUTHORS, SITE, getCategory } from "@/data/site";
 
 function SocialRow({ filled = false }: { filled?: boolean }) {
@@ -42,7 +42,7 @@ function SocialRow({ filled = false }: { filled?: boolean }) {
 }
 
 export function Footer() {
-
+  const { editorPicks, liked } = useSiteLists();
   return (
     <footer className="mt-8 bg-paper text-fg border-t border-line/60">
       <div className="site-wrap grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
@@ -84,7 +84,7 @@ export function Footer() {
           <h3 className="font-display text-base font-semibold">Beğenilen Yazılar</h3>
           <p className="mb-4 text-xs text-muted">En çok beğenilen içerikler</p>
           <ul className="space-y-3.5">
-            {likedPosts().map((p) => {
+            {liked.map((p) => {
               const cat = getCategory(p.category);
               const cleanImg = (p.image || "").replace(/^\/?uploads\//, "");
               const imgSrc = !p.image
@@ -152,7 +152,7 @@ export function Footer() {
           <h3 className="font-display text-base font-semibold">Editörün Favorileri</h3>
           <p className="mb-4 text-xs text-muted">Editörün beğendikleri</p>
           <ol className="space-y-3.5">
-            {editorPicks().map((p, i) => {
+            {editorPicks.map((p, i) => {
               const cat = getCategory(p.category);
               const cleanImg = (p.image || "").replace(/^\/?uploads\//, "");
               const imgSrc = !p.image

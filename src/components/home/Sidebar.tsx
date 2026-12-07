@@ -2,7 +2,8 @@ import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { IconArrow, IconClock, IconFacebook, IconInstagram, IconX } from "@/components/icons";
 import { AwardCard } from "@/components/home/AwardCard";
-import { featuredPosts, formatRelativeTr, latestPosts, readTime } from "@/data/posts";
+import { formatRelativeTr, readTime } from "@/lib/post-format";
+import { useSiteLists } from "@/lib/use-site-lists";
 import { AUTHORS, SITE, getCategory } from "@/data/site";
 
 function PostThumb({ image, title, category }: { image?: string | null; title: string; category: string }) {
@@ -42,6 +43,7 @@ function PostThumb({ image, title, category }: { image?: string | null; title: s
 export function Sidebar() {
   const [q, setQ] = useState("");
   const navigate = useNavigate();
+  const { featured, latest } = useSiteLists();
 
   function search(e: FormEvent) {
     e.preventDefault();
@@ -99,7 +101,7 @@ export function Sidebar() {
         <p className="text-xs text-muted">En popüler içeriklerimiz</p>
         <h3 className="mb-4 font-display text-lg font-semibold">Öne Çıkan Yazılar</h3>
         <ul className="space-y-3.5">
-          {featuredPosts().map((p) => {
+          {featured.map((p) => {
             const cat = getCategory(p.category);
             return (
               <li key={p.slug} className="flex items-center gap-3">
@@ -122,7 +124,7 @@ export function Sidebar() {
                     {p.title}
                   </Link>
                   <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[0.72rem] text-muted">
-                    <span>{AUTHORS[p.author].name}</span>
+                    <span>{AUTHORS[p.author]?.name || "Recep Aydoğan"}</span>
                     <span className="inline-flex items-center gap-0.5">
                       <IconClock className="size-3" />
                       {readTime(p)} dk
@@ -140,7 +142,7 @@ export function Sidebar() {
         <p className="text-xs text-muted">Blogumuza eklenen en yeni içerikler.</p>
         <h3 className="mb-4 font-display text-lg font-semibold">Son Eklenenler</h3>
         <ol className="space-y-3.5">
-          {latestPosts(4).map((p) => {
+          {latest.map((p) => {
             const cat = getCategory(p.category);
             return (
               <li key={p.slug} className="flex items-center gap-3">
@@ -163,7 +165,7 @@ export function Sidebar() {
                     {p.title}
                   </Link>
                   <p className="text-[0.72rem] text-muted mt-0.5">
-                    {AUTHORS[p.author].name} · {formatRelativeTr(p.publishedAt)}
+                    {AUTHORS[p.author]?.name || "Recep Aydoğan"} · {formatRelativeTr(p.publishedAt)}
                   </p>
                 </div>
               </li>

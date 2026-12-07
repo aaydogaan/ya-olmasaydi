@@ -3,14 +3,14 @@ import { IconClock } from "@/components/icons";
 import { Avatar } from "@/components/post/Avatar";
 import { Cover } from "@/components/post/Cover";
 import { ShareIcons } from "@/components/post/ShareIcons";
-import { formatRelativeTr, readTime, type Post } from "@/data/posts";
+import { formatRelativeTr, readTime, type Post } from "@/lib/post-format";
 import { AUTHORS, getCategory } from "@/data/site";
 
 export function PostCard({ post }: { post: Post }) {
   const cat = getCategory(post.category);
   const author = AUTHORS[post.author];
   const minutes = readTime(post);
-  const url = `https://yaolmasaydi.com/${post.slug}/`;
+  const url = `https://yaolmasaydi.com/${post.slug}`;
 
   // Truncate excerpt cleanly to ~140 chars so all cards are uniform
   const cleanExcerpt = (post.excerpt || "").replace(/<[^>]*>/g, "").trim();

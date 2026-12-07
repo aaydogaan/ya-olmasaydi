@@ -3,38 +3,16 @@ import { Link } from "@tanstack/react-router";
 import { IconChevron } from "@/components/icons";
 import { Avatar } from "@/components/post/Avatar";
 import { Cover } from "@/components/post/Cover";
-import { formatRelativeTr, heroPosts, POSTS, type Post } from "@/data/posts";
+import { formatRelativeTr } from "@/lib/post-format";
+import { useSiteLists } from "@/lib/use-site-lists";
 import { AUTHORS, getCategory } from "@/data/site";
 import { cn } from "@/lib/utils";
-
-/** Güne göre sabit karıştırma: sunucu ve tarayıcı aynı sırayı üretir,
- *  sayfa açıldıktan sonra kartlar yer değiştirmez. Her gün farklı sıra. */
-function dailyShuffle<T>(arr: T[]): T[] {
-  const day = new Date().toISOString().slice(0, 10);
-  let seed = 0;
-  for (const ch of day) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const out = [...arr];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
-
-function pickSlides(): Post[] {
-  const withImage = POSTS.filter((p) => p.image);
-  return withImage.length > 0 ? dailyShuffle(withImage).slice(0, 14) : heroPosts();
-}
 
 const SLIDE_MS = 5500;
 const TRANSITION = "transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1)";
 
 export function HeroCarousel() {
-  const [basePosts] = useState<Post[]>(pickSlides);
+  const basePosts = useSiteLists().slides;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(true);
   const [isPaused, setIsPaused] = useState(false);

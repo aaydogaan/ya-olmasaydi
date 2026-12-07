@@ -15,6 +15,11 @@ const STATIC_PAGES = [
   "gizlilik-politikasi",
 ];
 
+/** Yazının son değiştiği gün: güncelleme varsa o, yoksa yayın tarihi */
+const lastMod = (p: { publishedAt: string; updatedAt?: string }) =>
+  p.updatedAt && p.updatedAt > p.publishedAt ? p.updatedAt : p.publishedAt;
+const newest = (dates: string[]) => dates.reduce<string | undefined>((m, d) => (!m || d > m ? d : m), undefined);
+
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -26,24 +31,27 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async () => {
         const posts = await getAllPublicPosts();
-        const latest = posts[0]?.publishedAt;
+        const latest = newest(posts.map(lastMod));
         const urls: string[] = [];
 
         urls.push(`<url><loc>${BASE}/</loc>${latest ? `<lastmod>${latest}</lastmod>` : ""}</url>`);
         for (const c of CATEGORIES) {
-          const last = posts.find((p) => p.category === c.slug)?.publishedAt;
+          const last = newest(posts.filter((p) => p.category === c.slug).map(lastMod));
           urls.push(
             `<url><loc>${BASE}/kategori/${c.slug}</loc>${last ? `<lastmod>${last}</lastmod>` : ""}</url>`,
           );
         }
         for (const a of Object.values(AUTHORS)) {
-          urls.push(`<url><loc>${BASE}/author/${a.slug}</loc></url>`);
+          const last = newest(posts.filter((p) => p.author === a.slug).map(lastMod));
+          urls.push(
+            `<url><loc>${BASE}/author/${a.slug}</loc>${last ? `<lastmod>${last}</lastmod>` : ""}</url>`,
+          );
         }
         for (const p of STATIC_PAGES) urls.push(`<url><loc>${BASE}/${p}</loc></url>`);
         for (const p of posts) {
           const img = coverUrl(p.image);
           urls.push(
-            `<url><loc>${BASE}/${esc(p.slug)}</loc><lastmod>${p.publishedAt}</lastmod>` +
+            `<url><loc>${BASE}/${esc(p.slug)}</loc><lastmod>${lastMod(p)}</lastmod>` +
               (img
                 ? `<image:image><image:loc>${esc(img)}</image:loc><image:title>${esc(p.title)}</image:title></image:image>`
                 : "") +

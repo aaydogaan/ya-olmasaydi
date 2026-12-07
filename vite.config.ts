@@ -166,7 +166,9 @@ export default defineConfig(({ command, isPreview }) => ({
     ...(command === "build" || isPreview
       ? [
           nitro({
-            preset: "vercel",
+            // Coolify/Docker'da gerçek bir Node sunucusu (.output/server);
+            // Vercel'de derlenirse (VERCEL=1) Vercel çıktısı.
+            preset: process.env.NITRO_PRESET || (process.env.VERCEL ? "vercel" : "node-server"),
             // Auto-registers server/middleware/* (eski WordPress URL
             // yönlendirmeleri). Nitro v3 defaults serverDir to false, so
             // removing this silently unwires the 301 redirects.

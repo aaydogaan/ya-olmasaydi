@@ -1,4 +1,4 @@
-import { defineEventHandler, sendRedirect } from "h3";
+import { defineEventHandler, getRequestHeader, sendRedirect } from "h3";
 
 /**
  * Eski WordPress URL'lerinden veya Google Görseller'den gelen
@@ -6,8 +6,32 @@ import { defineEventHandler, sendRedirect } from "h3";
  * kalıcı olarak (301) Cloudflare R2 CDN adresine yönlendirir.
  * Bu sayede 0 adet 404 hatası ve %100 SEO koruması sağlanır.
  */
+const CANONICAL_ORIGIN = "https://yaolmasaydi.com";
+
+/** Eski WordPress yazar adları -> yeni yazar sayfaları */
+const LEGACY_AUTHORS: Record<string, string> = {
+  admin: "selman",
+  selman: "selman",
+  "selman-aydogan": "selman",
+  recep: "recep",
+  "recep-aydogan": "recep",
+};
+
 export default defineEventHandler((event) => {
   const path = event.path || "";
+
+  // 0. www -> çıplak alan adı (tek kanonik adres, kopya içerik olmasın)
+  const host = (
+    getRequestHeader(event, "x-forwarded-host") ||
+    getRequestHeader(event, "host") ||
+    ""
+  )
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  if (host.startsWith("www.yaolmasaydi.com")) {
+    return sendRedirect(event, `${CANONICAL_ORIGIN}${path}`, 301);
+  }
 
   // 1. WordPress legacy media redirects to CDN
   if (path.startsWith("/wp-content/uploads/")) {
@@ -49,7 +73,29 @@ export default defineEventHandler((event) => {
     return sendRedirect(event, `/kategori/${rest}${qs}`, 301);
   }
 
-  // 4. Trailing slash 301 permanent redirect (consolidates PageRank & canonical URLs)
+  // 5. WordPress etiket sayfaları -> site içi arama
+  const tag = pathname.match(/^\/tag\/([^/]+)\/?$/);
+  if (tag) {
+    let term = tag[1];
+    try {
+      term = decodeURIComponent(term);
+    } catch {
+      /* bozuk kodlama: olduğu gibi kullan */
+    }
+    term = term.replace(/[-_+]+/g, " ").trim();
+    return sendRedirect(event, term ? `/ara?q=${encodeURIComponent(term)}` : "/ara", 301);
+  }
+
+  // 6. WordPress yazar adresleri -> yeni yazar sayfaları
+  const author = pathname.match(/^\/author\/([^/]+)\/?$/);
+  if (author) {
+    const key = author[1].toLowerCase();
+    const target = LEGACY_AUTHORS[key];
+    if (!target) return sendRedirect(event, "/hakkimizda", 301);
+    if (target !== author[1]) return sendRedirect(event, `/author/${target}`, 301);
+  }
+
+  // 7. Trailing slash 301 permanent redirect (consolidates PageRank & canonical URLs)
   if (
     pathname.length > 1 &&
     pathname.endsWith("/") &&

@@ -1,20 +1,14 @@
-import WP_COMMENTS from "@/data/wp-comments.json";
 import { SITE } from "@/data/site";
-
-type CommentItem = { name: string; text: string; at: string };
+import type { CommentItem } from "@/lib/post-format";
 
 /**
  * Yorumlar: eski WordPress yorumları salt okunur gösterilir. Yeni yorum
- * sistemi (moderasyonlu) gelene kadar yorum gönderme kapalı; daha önce
- * yorumlar sadece yazanın tarayıcısına kaydediliyor, kimse görmüyordu.
+ * sistemi (moderasyonlu) gelene kadar yorum gönderme kapalı.
+ *
+ * Yorumlar sunucuda yazıyla birlikte yüklenir (getPublicPostAction); bütün
+ * yorum dosyası tarayıcıya gönderilmez.
  */
-export function CommentBox({ slug }: { slug: string; seed?: number }) {
-  const normalizedSlug = (slug || "").trim().toLowerCase();
-  const comments: CommentItem[] = (WP_COMMENTS as { slug?: string; author?: string; content?: string; date: string }[])
-    .filter((c) => (c.slug || "").trim().toLowerCase() === normalizedSlug && c.content?.trim())
-    .map((c) => ({ name: c.author || "Ziyaretçi", text: c.content!.trim(), at: c.date }))
-    .sort((a, b) => b.at.localeCompare(a.at));
-
+export function CommentBox({ comments }: { comments: CommentItem[] }) {
   return (
     <section className="mt-12 border-t border-line pt-10" aria-labelledby="yorumlar">
       <h2 id="yorumlar" className="font-display text-2xl font-semibold">
@@ -37,7 +31,7 @@ export function CommentBox({ slug }: { slug: string; seed?: number }) {
                 <p className="font-display text-sm font-semibold text-fg">{c.name}</p>
                 {c.at ? (
                   <time dateTime={c.at.slice(0, 10)} className="text-[0.7rem] text-muted">
-                    {new Date(c.at.replace(" ", "T")).toLocaleDateString("tr-TR", {
+                    {new Date(`${c.at.slice(0, 10)}T12:00:00`).toLocaleDateString("tr-TR", {
                       day: "numeric",
                       month: "long",
                       year: "numeric",

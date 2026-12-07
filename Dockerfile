@@ -2,23 +2,20 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# 1. Paket tanımlarını kopyala
+# 1. Paket tanımlarını kopyala ve kur (React 19 peer-deps çözümü)
 COPY package*.json ./
-
-# 2. Paketleri temiz ve sorunsuz kur (React 19 peer-deps çözümü)
 RUN npm install --legacy-peer-deps
 
-# 3. Tüm kaynak kodları kopyala
+# 2. Kaynak kodu kopyala ve derle (çıktı: .output/ — bağımsız Node sunucusu)
 COPY . .
-
-# 4. Projeyi derle
 RUN npm run build
 
-# 5. Port ve ortam ayarları
-EXPOSE 3000
-ENV PORT=3000
-ENV HOST=0.0.0.0
+# 3. Ortam ayarları
 ENV NODE_ENV=production
+ENV HOST=0.0.0.0
+ENV PORT=3000
+EXPOSE 3000
 
-# 6. Başlat
-CMD ["npm", "start"]
+# 4. Önce bekleyen veritabanı geçişleri, sonra Node sunucusu
+#    (veritabanına build sırasında değil, çalışırken bağlanılır)
+CMD ["node", "scripts/start.mjs"]

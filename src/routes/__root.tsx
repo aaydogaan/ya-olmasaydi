@@ -8,11 +8,16 @@ import {
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { Toaster } from "sonner";
+import { getSiteListsAction } from "@/lib/public-actions";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "Ya Olmasaydı";
 
 export const Route = createRootRoute({
+  // Slider / sidebar / footer listeleri: admin panelinden eklenen yazılar da
+  // görünsün diye veritabanından gelir. 5 dk boyunca istemcide tekrar sorulmaz.
+  loader: () => getSiteListsAction(),
+  staleTime: 5 * 60_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
