@@ -1,5 +1,5 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
-import { IconClock } from "@/components/icons";
+import { IconClock, IconDice } from "@/components/icons";
 import { AwardCard } from "@/components/home/AwardCard";
 import { SidebarSearch } from "@/components/home/SidebarSearch";
 import { SocialLinks } from "@/components/SocialLinks";
@@ -7,6 +7,8 @@ import { MiniPost } from "@/components/post/MiniPost";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Avatar } from "@/components/post/Avatar";
 import { CommentBox } from "@/components/post/CommentBox";
+import { PollBox } from "@/components/post/PollBox";
+import { StoryShareButton } from "@/components/post/StoryShareButton";
 import { Cover } from "@/components/post/Cover";
 import { ShareIcons } from "@/components/post/ShareIcons";
 import { formatRelativeTr, readTime } from "@/lib/post-format";
@@ -33,6 +35,8 @@ export const Route = createFileRoute("/$slug")({
     );
     const imgUrl = coverUrl(post.image) ?? "https://yaolmasaydi.com/og.jpg";
     const modified = (post as { updatedAt?: string }).updatedAt || post.publishedAt;
+    // Otomatik paylaşım kartı (başlık + kapak); sürüm parametresi kart güncellenince önbelleği kırar
+    const cardUrl = `https://yaolmasaydi.com/kart/${post.slug}?v=${encodeURIComponent(modified)}`;
     const canonical = `https://yaolmasaydi.com/${post.slug}`;
     const cat = getCategory(post.category);
     const authorObj = AUTHORS[post.author as keyof typeof AUTHORS] || AUTHORS.recep;
@@ -107,7 +111,10 @@ export const Route = createFileRoute("/$slug")({
         { name: "description", content: desc },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
-        { property: "og:image", content: imgUrl },
+        { property: "og:image", content: cardUrl },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: post.title },
         { property: "og:url", content: canonical },
         { property: "og:type", content: "article" },
         { property: "article:published_time", content: post.publishedAt },
@@ -116,7 +123,7 @@ export const Route = createFileRoute("/$slug")({
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: desc },
-        { name: "twitter:image", content: imgUrl },
+        { name: "twitter:image", content: cardUrl },
       ],
       links: [{ rel: "canonical", href: canonical }],
       scripts: [
@@ -211,6 +218,8 @@ function PostPage() {
 
             <div className="prose-yo" dangerouslySetInnerHTML={{ __html: post.content }} />
 
+            <PollBox slug={post.slug} title={post.title} />
+
             {post.tags.length > 0 ? (
               <div className="mt-10 flex flex-wrap gap-2">
                 {post.tags.map((t: string) => (
@@ -229,7 +238,10 @@ function PostPage() {
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper px-5 py-4">
               <p className="font-display text-sm font-semibold">Beğendiysen arkadaşlarınla paylaş</p>
-              <ShareIcons url={url} title={post.title} variant="filled" />
+              <div className="flex flex-wrap items-center gap-3">
+                <StoryShareButton slug={post.slug} title={post.title} />
+                <ShareIcons url={url} title={post.title} variant="filled" />
+              </div>
             </div>
 
             {/* Yazar */}
@@ -251,7 +263,17 @@ function PostPage() {
             {/* Benzer yazılar */}
             {related.length > 0 ? (
               <section className="mt-14">
-                <h2 className="mb-6 font-display text-2xl font-semibold">Benzer yazılar</h2>
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+                  <h2 className="font-display text-2xl font-semibold">Benzer yazılar</h2>
+                  <Link
+                    to="/rastgele"
+                    search={{ haric: post.slug }}
+                    className="inline-flex items-center gap-2 text-sm font-medium text-dim transition-colors hover:text-brand"
+                  >
+                    <IconDice className="size-4" />
+                    Rastgele bir senaryo oku
+                  </Link>
+                </div>
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   {related.map((p) => {
                     const rCat = getCategory(p.category);

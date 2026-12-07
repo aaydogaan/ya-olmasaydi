@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "./db";
 import { assertAdminSession } from "./admin-session";
+import { POLL_OPTIONS, type PollResult } from "./poll";
 import {
   FormError,
   cleanEmail,
@@ -245,4 +246,56 @@ export const adminDeleteSubscriberAction = createServerFn({ method: "POST" })
     const sql = await getSql();
     await sql`delete from subscribers where id = ${id}`;
     return { ok: true };
+  });
+
+/* ------------------------------------------------------------------ */
+/* Yazı sonu anketi                                                    */
+/* ------------------------------------------------------------------ */
+
+async function pollCounts(slug: string): Promise<PollResult> {
+  const sql = await getSql();
+  const rows = await sql<{ choice: number; n: number }>`
+    select choice, count(*)::int as n from poll_votes where post_slug = ${slug} group by choice`;
+  const counts = POLL_OPTIONS.map((_, i) => rows.find((r) => Number(r.choice) === i)?.n ?? 0);
+  return { counts, total: counts.reduce((a, b) => a + b, 0) };
+}
+
+const SLUG_RE = /^[a-z0-9-]{1,200}$/;
+
+export const getPollAction = createServerFn({ method: "GET" })
+  .validator((slug: string) => slug)
+  .handler(async ({ data: slug }) => {
+    if (typeof slug !== "string" || !SLUG_RE.test(slug)) return { counts: POLL_OPTIONS.map(() => 0), total: 0 };
+    try {
+      return await pollCounts(slug);
+    } catch (err) {
+      console.error("[anket] okunamadı:", err);
+      return { counts: POLL_OPTIONS.map(() => 0), total: 0 };
+    }
+  });
+
+export const votePollAction = createServerFn({ method: "POST" })
+  .validator((d: { slug: string; choice: number; voter: string }) => d)
+  .handler(async ({ data }): Promise<{ ok: boolean; message?: string; result?: PollResult }> => {
+    try {
+      if (!SLUG_RE.test(String(data.slug))) throw new FormError("Geçersiz yazı.");
+      const choice = Number(data.choice);
+      if (!Number.isInteger(choice) || choice < 0 || choice >= POLL_OPTIONS.length) throw new FormError("Geçersiz seçim.");
+      if (typeof data.voter !== "string" || data.voter.length < 10 || data.voter.length > 100) {
+        throw new FormError("Oy kaydedilemedi.");
+      }
+      const hash = ipHash();
+      rateLimit("anket", hash, 60, HOUR);
+      const voter = crypto.createHash("sha256").update(`anket:${data.voter}`).digest("hex").slice(0, 32);
+
+      const sql = await getSql();
+      await sql`insert into poll_votes (post_slug, choice, voter_hash, ip_hash)
+                values (${data.slug}, ${choice}, ${voter}, ${hash})
+                on conflict (post_slug, voter_hash) do update set choice = excluded.choice`;
+      return { ok: true, result: await pollCounts(data.slug) };
+    } catch (err) {
+      if (err instanceof FormError) return { ok: false, message: err.message };
+      console.error("[anket] oy hatası:", err);
+      return { ok: false, message: "Oyun kaydedilemedi, biraz sonra tekrar dene." };
+    }
   });

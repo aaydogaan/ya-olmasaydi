@@ -15,6 +15,7 @@ import { Route as AraRouteImport } from './routes/ara'
 import { Route as GizlilikPolitikasiRouteImport } from './routes/gizlilik-politikasi'
 import { Route as HakkimizdaRouteImport } from './routes/hakkimizda'
 import { Route as IletisimRouteImport } from './routes/iletisim'
+import { Route as RastgeleRouteImport } from './routes/rastgele'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SartlarVeKosullarRouteImport } from './routes/sartlar-ve-kosullar'
 import { Route as SeninHayatinNasilDegisirdiRouteImport } from './routes/senin-hayatin-nasil-degisirdi'
@@ -29,6 +30,7 @@ import { Route as AdminYeniYaziRouteImport } from './routes/admin/yeni-yazi'
 import { Route as AdminYorumlarRouteImport } from './routes/admin/yorumlar'
 import { Route as AuthorSlugRouteImport } from './routes/author/$slug'
 import { Route as BultenAyrilRouteImport } from './routes/bulten.ayril'
+import { Route as KartSlugRouteImport } from './routes/kart.$slug'
 import { Route as KategoriSlugRouteImport } from './routes/kategori/$slug'
 import { Route as PagePageRouteImport } from './routes/page/$page'
 import { Route as AdminDuzenleIdRouteImport } from './routes/admin/duzenle/$id'
@@ -61,6 +63,11 @@ const HakkimizdaRoute = HakkimizdaRouteImport.update({
 const IletisimRoute = IletisimRouteImport.update({
   id: '/iletisim',
   path: '/iletisim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RastgeleRoute = RastgeleRouteImport.update({
+  id: '/rastgele',
+  path: '/rastgele',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RssDotxmlRoute = RssDotxmlRouteImport.update({
@@ -134,6 +141,11 @@ const BultenAyrilRoute = BultenAyrilRouteImport.update({
   path: '/bulten/ayril',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KartSlugRoute = KartSlugRouteImport.update({
+  id: '/kart/$slug',
+  path: '/kart/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KategoriSlugRoute = KategoriSlugRouteImport.update({
   id: '/kategori/$slug',
   path: '/kategori/$slug',
@@ -157,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/rastgele': typeof RastgeleRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
   '/senin-hayatin-nasil-degisirdi': typeof SeninHayatinNasilDegisirdiRoute
@@ -170,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
   '/bulten/ayril': typeof BultenAyrilRoute
+  '/kart/$slug': typeof KartSlugRoute
   '/kategori/$slug': typeof KategoriSlugRoute
   '/page/$page': typeof PagePageRoute
   '/admin/': typeof AdminIndexRoute
@@ -182,6 +196,7 @@ export interface FileRoutesByTo {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/rastgele': typeof RastgeleRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
   '/senin-hayatin-nasil-degisirdi': typeof SeninHayatinNasilDegisirdiRoute
@@ -195,6 +210,7 @@ export interface FileRoutesByTo {
   '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
   '/bulten/ayril': typeof BultenAyrilRoute
+  '/kart/$slug': typeof KartSlugRoute
   '/kategori/$slug': typeof KategoriSlugRoute
   '/page/$page': typeof PagePageRoute
   '/admin': typeof AdminIndexRoute
@@ -208,6 +224,7 @@ export interface FileRoutesById {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/rastgele': typeof RastgeleRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
   '/senin-hayatin-nasil-degisirdi': typeof SeninHayatinNasilDegisirdiRoute
@@ -221,6 +238,7 @@ export interface FileRoutesById {
   '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
   '/bulten/ayril': typeof BultenAyrilRoute
+  '/kart/$slug': typeof KartSlugRoute
   '/kategori/$slug': typeof KategoriSlugRoute
   '/page/$page': typeof PagePageRoute
   '/admin/': typeof AdminIndexRoute
@@ -235,6 +253,7 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/rastgele'
     | '/rss.xml'
     | '/sartlar-ve-kosullar'
     | '/senin-hayatin-nasil-degisirdi'
@@ -248,6 +267,7 @@ export interface FileRouteTypes {
     | '/admin/yorumlar'
     | '/author/$slug'
     | '/bulten/ayril'
+    | '/kart/$slug'
     | '/kategori/$slug'
     | '/page/$page'
     | '/admin/'
@@ -260,6 +280,7 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/rastgele'
     | '/rss.xml'
     | '/sartlar-ve-kosullar'
     | '/senin-hayatin-nasil-degisirdi'
@@ -273,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin/yorumlar'
     | '/author/$slug'
     | '/bulten/ayril'
+    | '/kart/$slug'
     | '/kategori/$slug'
     | '/page/$page'
     | '/admin'
@@ -285,6 +307,7 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/rastgele'
     | '/rss.xml'
     | '/sartlar-ve-kosullar'
     | '/senin-hayatin-nasil-degisirdi'
@@ -298,6 +321,7 @@ export interface FileRouteTypes {
     | '/admin/yorumlar'
     | '/author/$slug'
     | '/bulten/ayril'
+    | '/kart/$slug'
     | '/kategori/$slug'
     | '/page/$page'
     | '/admin/'
@@ -311,6 +335,7 @@ export interface RootRouteChildren {
   GizlilikPolitikasiRoute: typeof GizlilikPolitikasiRoute
   HakkimizdaRoute: typeof HakkimizdaRoute
   IletisimRoute: typeof IletisimRoute
+  RastgeleRoute: typeof RastgeleRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SartlarVeKosullarRoute: typeof SartlarVeKosullarRoute
   SeninHayatinNasilDegisirdiRoute: typeof SeninHayatinNasilDegisirdiRoute
@@ -324,6 +349,7 @@ export interface RootRouteChildren {
   AdminYorumlarRoute: typeof AdminYorumlarRoute
   AuthorSlugRoute: typeof AuthorSlugRoute
   BultenAyrilRoute: typeof BultenAyrilRoute
+  KartSlugRoute: typeof KartSlugRoute
   KategoriSlugRoute: typeof KategoriSlugRoute
   PagePageRoute: typeof PagePageRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -372,6 +398,13 @@ declare module '@tanstack/react-router' {
       path: '/iletisim'
       fullPath: '/iletisim'
       preLoaderRoute: typeof IletisimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rastgele': {
+      id: '/rastgele'
+      path: '/rastgele'
+      fullPath: '/rastgele'
+      preLoaderRoute: typeof RastgeleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rss.xml': {
@@ -472,6 +505,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BultenAyrilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kart/$slug': {
+      id: '/kart/$slug'
+      path: '/kart/$slug'
+      fullPath: '/kart/$slug'
+      preLoaderRoute: typeof KartSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kategori/$slug': {
       id: '/kategori/$slug'
       path: '/kategori/$slug'
@@ -503,6 +543,7 @@ const rootRouteChildren: RootRouteChildren = {
   GizlilikPolitikasiRoute: GizlilikPolitikasiRoute,
   HakkimizdaRoute: HakkimizdaRoute,
   IletisimRoute: IletisimRoute,
+  RastgeleRoute: RastgeleRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SartlarVeKosullarRoute: SartlarVeKosullarRoute,
   SeninHayatinNasilDegisirdiRoute: SeninHayatinNasilDegisirdiRoute,
@@ -516,6 +557,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminYorumlarRoute: AdminYorumlarRoute,
   AuthorSlugRoute: AuthorSlugRoute,
   BultenAyrilRoute: BultenAyrilRoute,
+  KartSlugRoute: KartSlugRoute,
   KategoriSlugRoute: KategoriSlugRoute,
   PagePageRoute: PagePageRoute,
   AdminIndexRoute: AdminIndexRoute,

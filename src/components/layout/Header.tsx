@@ -4,8 +4,7 @@ import { Logo } from "@/components/Logo";
 import {
   IconMenu,
   IconSearch,
-  IconUser,
-} from "@/components/icons";
+  IconUser, IconDice } from "@/components/icons";
 import { NAV_LEFT, NAV_RIGHT } from "@/data/site";
 
 export function Header({
@@ -29,6 +28,15 @@ export function Header({
         </button>
         <Logo width={110} />
         <div className="flex items-center">
+          <Link
+            to="/rastgele"
+            search={{ haric: undefined }}
+            aria-label="Beni şaşırt: rastgele bir senaryo"
+            title="Beni şaşırt"
+            className="flex size-11 items-center justify-center text-fg"
+          >
+            <IconDice className="size-5" />
+          </Link>
           <ThemeToggle className="flex size-11 items-center justify-center text-[1.15rem] text-fg" />
           <button
             type="button"
@@ -94,8 +102,17 @@ export function Header({
             </ul>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <ThemeToggle className="flex size-9 items-center justify-center rounded-full border border-line text-[1rem] text-dim shadow-2xs transition-all hover:border-fg hover:text-fg" />
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/rastgele"
+              search={{ haric: undefined }}
+              aria-label="Beni şaşırt: rastgele bir senaryo"
+              title="Beni şaşırt"
+              className="hidden size-9 items-center justify-center rounded-full border border-line text-dim shadow-2xs transition-all hover:border-fg hover:text-fg xl:flex"
+            >
+              <IconDice className="size-4" />
+            </Link>
+            <ThemeToggle className="hidden size-9 items-center justify-center rounded-full border border-line text-[1rem] text-dim shadow-2xs transition-all hover:border-fg hover:text-fg xl:flex" />
             <button
               type="button"
               onClick={onSearch}
@@ -107,10 +124,11 @@ export function Header({
             </button>
             <Link
               to="/yazar-ol"
+              title="Yazar ol"
               className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-display text-[0.75rem] font-semibold tracking-wide whitespace-nowrap text-inverse hover:opacity-85 transition shadow-xs"
             >
               <IconUser className="size-3.5" />
-              <span className="sr-only xl:not-sr-only">Yazar Ol</span>
+              <span className="sr-only">Yazar ol</span>
             </Link>
           </div>
         </div>

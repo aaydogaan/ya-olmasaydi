@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { IconArrow, IconClose, IconSearch, IconUser } from "@/components/icons";
+import { IconArrow, IconClose, IconDice, IconSearch, IconUser } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { SocialLinks } from "@/components/SocialLinks";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { CATEGORIES } from "@/data/site";
 
 const PAGES = [
@@ -98,6 +99,16 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             </button>
           </form>
 
+          <Link
+            to="/rastgele"
+            search={{ haric: undefined }}
+            onClick={onClose}
+            className="mx-2 mb-6 flex items-center gap-3 rounded-2xl border border-line px-4 py-3 text-sm font-semibold transition-colors hover:border-fg"
+          >
+            <IconDice className="size-5 text-brand" />
+            Beni şaşırt: rastgele bir senaryo
+          </Link>
+
           <p className="mb-1 px-3 text-xs font-semibold text-muted">Kategoriler</p>
           <ul className="mb-6">
             {CATEGORIES.map((c) => (
@@ -143,7 +154,10 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
         </div>
 
         <div className="border-t border-line px-5 py-4">
-          <SocialLinks />
+          <div className="flex items-center justify-between gap-3">
+            <SocialLinks />
+            <ThemeToggle className="flex size-9 items-center justify-center rounded-full border border-line text-[1rem] text-fg transition-colors hover:border-fg" />
+          </div>
           <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
             {LEGAL.map((l) => (
               <li key={l.to}>

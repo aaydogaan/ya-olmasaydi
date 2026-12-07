@@ -127,3 +127,12 @@ export const searchPostsAction = createServerFn({ method: "GET" })
 export const getSiteListsAction = createServerFn({ method: "GET" }).handler(async () => {
   return await getSiteLists();
 });
+
+/** "Beni şaşırt": rastgele bir yazının adresi. `exclude` o an okunan yazıyı dışarıda bırakır. */
+export const getRandomPostSlugAction = createServerFn({ method: "GET" })
+  .validator((exclude: string | undefined) => exclude)
+  .handler(async ({ data: exclude }) => {
+    const all = (await getAllPublicPosts()).filter((p) => p.slug !== exclude);
+    if (all.length === 0) return null;
+    return all[Math.floor(Math.random() * all.length)].slug;
+  });

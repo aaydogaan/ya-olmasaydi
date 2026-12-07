@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { IconArrow } from "@/components/icons";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { IconArrow, IconDice } from "@/components/icons";
 
 /** Sağ sütundaki "Sıra sende" arama kutusu (anasayfa ve yazı sayfası) */
 export function SidebarSearch() {
@@ -37,6 +37,14 @@ export function SidebarSearch() {
           <IconArrow className="size-4" />
         </button>
       </form>
+      <Link
+        to="/rastgele"
+        search={{ haric: undefined }}
+        className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-dim transition-colors hover:text-brand"
+      >
+        <IconDice className="size-4" />
+        Karar veremedin mi? Beni şaşırt
+      </Link>
     </section>
   );
 }
