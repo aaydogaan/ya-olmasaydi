@@ -48,7 +48,7 @@ export function PostCard({ post }: { post: Post }) {
           </span>
           <time dateTime={post.publishedAt}>{formatRelativeTr(post.publishedAt)}</time>
           <span>
-            {post.comments} <span className="hidden sm:inline">Yorumlar</span>
+            {post.comments} yorum
           </span>
         </div>
         <div className="mt-3">
@@ -59,7 +59,7 @@ export function PostCard({ post }: { post: Post }) {
         </p>
         <div className="mt-5 flex items-center justify-between gap-3 pt-2 border-t border-line/40">
           <Link to="/$slug" params={{ slug: post.slug }} className="read-more">
-            Okumaya devam et ›
+            Okumaya devam et <span aria-hidden="true">→</span>
           </Link>
           <span className="inline-flex items-center gap-1.5 text-xs text-muted">
             <IconClock className="size-3.5" />

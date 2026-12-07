@@ -1,277 +1,140 @@
+import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import {
-  IconFacebook,
-  IconInstagram,
-  IconMail,
-  IconUp,
-  IconX,
-} from "@/components/icons";
+import { IconMail, IconUp } from "@/components/icons";
 import { Logo } from "@/components/Logo";
+import { SocialLinks } from "@/components/SocialLinks";
+import { MiniPost } from "@/components/post/MiniPost";
+import { CATEGORIES, LEGAL_LINKS, SITE } from "@/data/site";
 import { useSiteLists } from "@/lib/use-site-lists";
-import { AUTHORS, SITE, getCategory } from "@/data/site";
 
-function SocialRow({ filled = false }: { filled?: boolean }) {
-  const cls = filled
-    ? "social-round"
-    : "inline-flex size-8 items-center justify-center text-fg hover:text-muted";
-  return (
-    <div className="flex items-center gap-2">
-      <a href={SITE.social.x} className={cls} target="_blank" rel="noreferrer" aria-label="X">
-        <IconX className="size-3.5" />
-      </a>
-      <a
-        href={SITE.social.facebook}
-        className={filled ? "social-round bg-fb" : cls}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Facebook"
-      >
-        <IconFacebook className="size-3.5" />
-      </a>
-      <a
-        href={SITE.social.instagram}
-        className={filled ? "social-round bg-linear-to-br from-ig-from via-pin to-cat-kultur" : cls}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Instagram"
-      >
-        <IconInstagram className="size-3.5" />
-      </a>
-    </div>
-  );
-}
+const START_YEAR = 2024;
 
 export function Footer() {
   const { editorPicks, liked } = useSiteLists();
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="mt-8 bg-paper text-fg border-t border-line/60">
-      <div className="site-wrap grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
-        {/* Brand Col */}
+    <footer className="mt-12 border-t border-line bg-paper text-fg">
+      <div className="site-wrap grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_0.8fr] lg:gap-12">
+        {/* Marka */}
         <div>
-          <Logo width={160} className="mb-4" />
-          <p className="mb-6 text-sm leading-relaxed text-dim">
-            Hazır olun, dünyanın en ilginç hikayeleri sizlerle! ‘
-            <strong>Ya Olmasaydı</strong>‘ serimizde sıra dışı konuları keşfedin.
+          <Logo width={150} className="mb-4" />
+          <p className="max-w-xs text-sm leading-relaxed text-dim">
+            Hep var olan bir şey bir gün ortadan kalksa ne olurdu? Bilimden tarihe, doğadan günlük hayata kadar bu
+            soruyu soruyor, cevabını birlikte hayal ediyoruz.
           </p>
-          <h3 className="mb-3 font-display text-base font-semibold">Takipte Kal</h3>
-          <SocialRow filled />
-          <ul className="mt-6 space-y-2 text-sm text-dim">
-            <li>
-              <Link to="/sartlar-ve-kosullar" className="hover:text-fg">
-                Şartlar ve Koşullar
-              </Link>
-            </li>
-            <li>
-              <Link to="/gizlilik-politikasi" className="hover:text-fg">
-                Gizlilik Politikası
-              </Link>
-            </li>
-            <li>
-              <Link to="/hakkimizda" className="hover:text-fg">
-                Hakkımızda
-              </Link>
-            </li>
-            <li>
-              <Link to="/iletisim" className="hover:text-fg">
-                İletişim
-              </Link>
-            </li>
-          </ul>
-        </div>
-
-        {/* Beğenilen Yazılar With Thumbnails */}
-        <div>
-          <h3 className="font-display text-base font-semibold">Beğenilen Yazılar</h3>
-          <p className="mb-4 text-xs text-muted">En çok beğenilen içerikler</p>
-          <ul className="space-y-3.5">
-            {liked.map((p) => {
-              const cat = getCategory(p.category);
-              const cleanImg = (p.image || "").replace(/^\/?uploads\//, "");
-              const imgSrc = !p.image
-                ? null
-                : p.image.startsWith("http")
-                ? p.image
-                : `https://cdn.yaolmasaydi.com/${cleanImg}`;
-              const catColors: Record<string, string> = {
-                "doga-ve-evren": "#191970",
-                "canlilar-ve-ekosistem": "#228b22",
-                "tarih-ve-medeniyet": "#daa520",
-                "bilim-ve-teknoloji": "#0074d9",
-                "kultur-ve-sanat": "#001f3f",
-                "fantastik": "#ff7633",
-                "gunluk-yasam": "#09659b",
-                "sizden-gelenler": "#ea3535",
-              };
-
-              return (
-                <li key={p.slug} className="flex items-center gap-3">
-                  <Link
-                    to="/$slug"
-                    params={{ slug: p.slug }}
-                    className="relative size-14 shrink-0 overflow-hidden rounded-xl border-2 border-white shadow-sm bg-neutral-900"
-                  >
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={p.title}
-                        className="size-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div
-                        className="flex size-full items-center justify-center text-white font-bold text-xs"
-                        style={{ background: catColors[p.category] ?? "#333" }}
-                      >
-                        ?
-                      </div>
-                    )}
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <span className="cat-pill text-[9px] px-1.5 py-0.5 mb-1 inline-block" data-cat={p.category}>
-                      {cat?.name}
-                    </span>
-                    <Link
-                      to="/$slug"
-                      params={{ slug: p.slug }}
-                      className="block font-display text-[0.85rem] font-bold text-fg leading-snug hover:text-accent line-clamp-2"
-                    >
-                      {p.title}
-                    </Link>
-                    <p className="mt-0.5 text-[0.72rem] text-muted">
-                      {AUTHORS[p.author]?.name || "Recep Aydoğan"}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-
-        {/* Editörün Favorileri */}
-        <div>
-          <h3 className="font-display text-base font-semibold">Editörün Favorileri</h3>
-          <p className="mb-4 text-xs text-muted">Editörün beğendikleri</p>
-          <ol className="space-y-3.5">
-            {editorPicks.map((p, i) => {
-              const cat = getCategory(p.category);
-              const cleanImg = (p.image || "").replace(/^\/?uploads\//, "");
-              const imgSrc = !p.image
-                ? null
-                : p.image.startsWith("http")
-                ? p.image
-                : `https://cdn.yaolmasaydi.com/${cleanImg}`;
-              const catColors: Record<string, string> = {
-                "doga-ve-evren": "#191970",
-                "canlilar-ve-ekosistem": "#228b22",
-                "tarih-ve-medeniyet": "#daa520",
-                "bilim-ve-teknoloji": "#0074d9",
-                "kultur-ve-sanat": "#001f3f",
-                "fantastik": "#ff7633",
-                "gunluk-yasam": "#09659b",
-                "sizden-gelenler": "#ea3535",
-              };
-              return (
-                <li key={p.slug} className="flex items-center gap-3">
-                  <Link
-                    to="/$slug"
-                    params={{ slug: p.slug }}
-                    className="relative size-14 shrink-0 overflow-hidden rounded-xl border-2 border-white shadow-sm bg-neutral-900"
-                  >
-                    <span className="absolute top-1 left-1 z-10 flex size-4 items-center justify-center rounded-full bg-ink text-[0.6rem] font-bold text-inverse leading-none">
-                      {i + 1}
-                    </span>
-                    {imgSrc ? (
-                      <img
-                        src={imgSrc}
-                        alt={p.title}
-                        className="size-full object-cover"
-                        loading="lazy"
-                      />
-                    ) : (
-                      <div
-                        className="flex size-full items-center justify-center text-white font-bold text-xs"
-                        style={{ background: catColors[p.category] ?? "#333" }}
-                      >
-                        ?
-                      </div>
-                    )}
-                  </Link>
-                  <div className="min-w-0 flex-1">
-                    <span className="cat-pill text-[9px] px-1.5 py-0.5 mb-1 inline-block" data-cat={p.category}>
-                      {cat?.name}
-                    </span>
-                    <Link
-                      to="/$slug"
-                      params={{ slug: p.slug }}
-                      className="block font-display text-[0.85rem] font-bold text-fg leading-snug hover:text-accent line-clamp-2"
-                    >
-                      {p.title}
-                    </Link>
-                    <p className="mt-0.5 text-[0.72rem] text-muted">
-                      {AUTHORS[p.author]?.name || "Recep Aydoğan"}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-
-        {/* Newsletter & Contact Col */}
-        <div>
-          <h3 className="font-display text-base font-semibold">Bülten</h3>
-          <p className="mb-4 text-sm text-dim">Keşfedilmeyi bekleyen senaryolar posta kutunda!</p>
-          <div className="rounded-xl border border-line bg-paper p-4 text-sm text-dim">
-            <p className="font-medium text-fg">E-posta bülteni yakında.</p>
-            <p className="mt-1">O zamana kadar yeni yazıları kaçırmamak için bizi Instagram'da takip edin.</p>
-            <a
-              href={SITE.social.instagram}
-              target="_blank"
-              rel="noreferrer"
-              className="btn-black mt-3 inline-flex w-full justify-center"
-            >
-              @yaolmasaydicom
-            </a>
-          </div>
+          <p className="mt-6 mb-3 font-display text-sm font-semibold">Takipte kal</p>
+          <SocialLinks />
           <a
             href={`mailto:${SITE.email}`}
-            className="mt-5 flex items-center gap-2 text-sm text-dim hover:text-fg"
+            className="mt-5 inline-flex items-center gap-2 text-sm text-dim transition-colors hover:text-fg"
           >
             <IconMail className="size-4" />
             {SITE.email}
           </a>
         </div>
+
+        <FooterList title="Çok okunanlar">
+          {liked.map((p) => (
+            <MiniPost key={p.slug} post={p} />
+          ))}
+        </FooterList>
+
+        <FooterList title="Editörün seçtikleri">
+          {editorPicks.map((p, i) => (
+            <MiniPost key={p.slug} post={p} rank={i + 1} />
+          ))}
+        </FooterList>
+
+        <nav aria-label="Kategoriler">
+          <h2 className="mb-4 font-display text-base font-semibold">Kategoriler</h2>
+          <ul className="space-y-2.5 text-sm">
+            {CATEGORIES.map((c) => (
+              <li key={c.slug}>
+                <Link
+                  to="/kategori/$slug"
+                  params={{ slug: c.slug }}
+                  className="cat-dot text-sm font-medium text-dim transition-colors hover:text-fg"
+                  data-cat={c.slug}
+                >
+                  {c.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
 
-      {/* Bottom Bar: Copyright | Owner | Socials */}
-      <div className="border-t border-line">
-        <div className="site-wrap flex flex-col items-center justify-between gap-3 py-5 text-xs text-muted sm:flex-row">
-          <p>{SITE.copyright}</p>
+      {/* Kurgu uyarısı */}
+      <div className="site-wrap">
+        <p className="border-t border-line py-5 text-center text-xs leading-relaxed text-muted">
+          Ya Olmasaydı'daki yazılar gerçek bilgilerden yola çıkan kurgu senaryolardır. "Olmasaydı" kısmı hayal
+          ürünüdür; bir bilgiyi alıntılamadan önce kaynağından kontrol etmenizi öneririz.
+        </p>
+      </div>
 
-          <div className="flex items-center gap-1.5 text-xs">
-            <span>Geliştirici:</span>
+      {/* Alt şerit */}
+      <div className="border-t border-line bg-bg">
+        <div className="site-wrap flex flex-col items-center gap-3 py-5 text-xs text-muted lg:flex-row lg:justify-between">
+          <p>
+            © {START_YEAR}–{year} Ya Olmasaydı. Tüm hakları saklıdır.
+          </p>
+          <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
+            {LEGAL_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link to={l.href} className="transition-colors hover:text-fg">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p>
+            Tasarım ve yazılım:{" "}
             <a
-              href="https://www.instagram.com/recepaydogaann"
+              href="https://www.instagram.com/recepaydogaann/"
               target="_blank"
-              rel="noreferrer"
-              className="font-semibold text-fg hover:text-accent transition-colors"
+              rel="noopener noreferrer"
+              className="font-semibold text-fg transition-colors hover:text-brand"
             >
               Recep Aydoğan
             </a>
-          </div>
-
-          <SocialRow />
+          </p>
         </div>
       </div>
 
-      <button
-        type="button"
-        className="fixed right-5 bottom-5 z-30 flex size-11 items-center justify-center rounded-full bg-ink text-inverse shadow-lg cursor-pointer hover:bg-neutral-800 transition-colors"
-        aria-label="Yukarı"
-        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      >
-        <IconUp className="size-5" />
-      </button>
+      <BackToTop />
     </footer>
+  );
+}
+
+function FooterList({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="mb-4 font-display text-base font-semibold">{title}</h2>
+      <ul className="space-y-4">{children}</ul>
+    </div>
+  );
+}
+
+/** Sayfa biraz aşağı kaydırılınca görünen "yukarı çık" düğmesi */
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 700);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <button
+      type="button"
+      aria-label="Sayfanın başına dön"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      className={`fixed right-5 bottom-5 z-30 flex size-11 items-center justify-center rounded-full bg-ink text-inverse shadow-lg transition-all duration-300 hover:bg-neutral-800 ${
+        show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
+      }`}
+    >
+      <IconUp className="size-5" />
+    </button>
   );
 }

@@ -90,16 +90,42 @@
   .cat-pill {
     display: inline-flex;
     align-items: center;
-    padding: 0.15rem 0.45rem;
-    border-radius: 5px;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
     color: var(--color-inverse);
     font-family: var(--font-display);
-    font-size: 0.58rem;
+    font-size: 0.72rem;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    line-height: 1.3;
+    letter-spacing: 0;
+    line-height: 1.35;
+    white-space: nowrap;
   }
+
+  /* Listelerde (sidebar, footer) kullanılan sade kategori etiketi */
+  .cat-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-dim);
+  }
+  .cat-dot::before {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: var(--cat-color, var(--color-brand));
+  }
+  .cat-dot[data-cat="doga-ve-evren"] { --cat-color: var(--color-cat-doga); }
+  .cat-dot[data-cat="canlilar-ve-ekosistem"] { --cat-color: var(--color-cat-canli); }
+  .cat-dot[data-cat="tarih-ve-medeniyet"] { --cat-color: var(--color-cat-tarih); }
+  .cat-dot[data-cat="bilim-ve-teknoloji"] { --cat-color: var(--color-cat-bilim); }
+  .cat-dot[data-cat="kultur-ve-sanat"] { --cat-color: var(--color-cat-kultur); }
+  .cat-dot[data-cat="fantastik"] { --cat-color: var(--color-cat-fantastik); }
+  .cat-dot[data-cat="gunluk-yasam"] { --cat-color: var(--color-cat-gunluk); }
+  .cat-dot[data-cat="sizden-gelenler"] { --cat-color: var(--color-cat-sizden); }
 
   .cat-pill[data-cat="doga-ve-evren"] {
     background: var(--color-cat-doga);
@@ -182,17 +208,51 @@
   }
 
   .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
     font-family: var(--font-display);
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--color-dim);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-fg);
+    transition: color 0.15s ease, gap 0.15s ease;
   }
 
   .read-more:hover {
-    color: var(--color-accent);
+    color: var(--color-brand);
+    gap: 0.5rem;
   }
+
+  /* Sosyal medya: sitenin sade siyah-beyaz diliyle uyumlu yuvarlak ikonlar */
+  .social-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-line);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .social-icon:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-inverse);
+  }
+
+  /* Soldan açılan menü ve arama katmanı için yumuşak giriş */
+  @keyframes yo-slide-in {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes yo-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .anim-slide-in { animation: yo-slide-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .anim-fade-in { animation: yo-fade-in 200ms ease-out; }
 
   .social-round {
     display: inline-flex;

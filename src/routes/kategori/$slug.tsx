@@ -87,17 +87,23 @@ function CategoryPage() {
   const others = CATEGORIES.filter((c) => c.slug !== cat.slug);
   return (
     <SiteLayout>
-      <header className="border-b border-line bg-paper py-12 text-center">
-        <nav aria-label="Erişim Yolu" className="mb-3 text-xs text-muted">
+      <header
+        className="relative overflow-hidden border-b border-line bg-paper py-14 text-center"
+        style={{ borderTop: `4px solid ${cat.color}` }}
+      >
+        <nav aria-label="Sayfa yolu" className="mb-4 text-xs text-muted">
           <Link to="/" className="hover:text-fg">
             Anasayfa
           </Link>
-          <span className="mx-1.5">›</span>
+          <span className="mx-1.5" aria-hidden="true">/</span>
           <span>{cat.name}</span>
         </nav>
-        <h1 className="font-display text-3xl font-semibold md:text-4xl">{cat.name}</h1>
-        <p className="mx-auto mt-3 max-w-xl px-5 text-sm leading-relaxed text-dim">{cat.description}</p>
-        <p className="mt-2 text-xs text-muted">{posts.length} yazı</p>
+        <span className="cat-pill" data-cat={cat.slug}>
+          Kategori
+        </span>
+        <h1 className="mt-3 font-display text-3xl font-semibold md:text-5xl">{cat.name}</h1>
+        <p className="mx-auto mt-4 max-w-2xl px-5 leading-relaxed text-dim">{cat.seoDescription}</p>
+        <p className="mt-3 text-sm font-medium text-muted">{posts.length} yazı</p>
       </header>
       <div className="site-wrap py-10">
         {posts.length === 0 ? (
@@ -116,7 +122,7 @@ function CategoryPage() {
         )}
 
         <nav aria-label="Diğer kategoriler" className="mt-14 border-t border-line pt-8">
-          <p className="mb-4 font-display text-lg font-semibold">Diğer kategoriler</p>
+          <h2 className="mb-4 font-display text-xl font-semibold">Diğer kategoriler</h2>
           <div className="flex flex-wrap gap-2">
             {others.map((c) => (
               <Link

@@ -1,17 +1,20 @@
-import { useState, type FormEvent } from "react";
-import { Link, createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
-import { IconArrow, IconClock, IconFacebook, IconInstagram, IconX } from "@/components/icons";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { IconClock } from "@/components/icons";
 import { AwardCard } from "@/components/home/AwardCard";
+import { SidebarSearch } from "@/components/home/SidebarSearch";
+import { SocialLinks } from "@/components/SocialLinks";
+import { MiniPost } from "@/components/post/MiniPost";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { Avatar } from "@/components/post/Avatar";
 import { CommentBox } from "@/components/post/CommentBox";
 import { Cover } from "@/components/post/Cover";
 import { ShareIcons } from "@/components/post/ShareIcons";
 import { formatRelativeTr, readTime } from "@/lib/post-format";
-import { AUTHORS, SITE, getCategory } from "@/data/site";
+import { AUTHORS, getCategory } from "@/data/site";
 import { getPublicPostAction } from "@/lib/public-actions";
 import { clampDescription, seoTitle } from "@/lib/seo";
 import { coverUrl } from "@/lib/utils";
+import { useSiteLists } from "@/lib/use-site-lists";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
@@ -140,19 +143,11 @@ export const Route = createFileRoute("/$slug")({
 
 function PostPage() {
   const { post, related, comments } = Route.useLoaderData();
-  const [q, setQ] = useState("");
-  const navigate = useNavigate();
-
-  function handleSearch(e: FormEvent) {
-    e.preventDefault();
-    if (q.trim()) navigate({ to: "/ara", search: { q: q.trim() } });
-  }
-
+  const { latest } = useSiteLists();
   const cat = getCategory(post.category);
   const author = AUTHORS[post.author as keyof typeof AUTHORS] || AUTHORS.recep;
   const minutes = readTime(post);
-
-  const bottomRelated = related;
+  const sidebarLatest = latest.filter((p) => p.slug !== post.slug).slice(0, 4);
 
   // Paylaşımlarda her zaman kanonik adres (SSR ve tarayıcıda aynı → hidrasyon uyumsuzluğu yok)
   const url = `https://yaolmasaydi.com/${post.slug}`;
@@ -160,8 +155,8 @@ function PostPage() {
   return (
     <SiteLayout>
       <article>
-        {/* Hero Banner with static image on hover */}
-        <div className="relative isolate min-h-[22rem] overflow-hidden md:min-h-[28rem]">
+        {/* Kapak */}
+        <div className="relative isolate min-h-[24rem] overflow-hidden md:min-h-[30rem]">
           <Cover
             category={post.category}
             slug={post.slug}
@@ -172,207 +167,147 @@ function PostPage() {
             priority
             className="absolute inset-0"
           />
-          <div className="relative z-10 mx-auto flex min-h-[22rem] max-w-3xl flex-col justify-end px-5 py-12 text-inverse md:min-h-[28rem] md:py-16">
-            {/* Visual Breadcrumb for SEO & UX */}
-            <nav aria-label="Erişim Yolu" className="mb-3 flex items-center gap-1.5 text-xs text-white/85">
-              <Link to="/" className="hover:text-white transition-colors">
+          {/* Metin her görselde okunabilsin diye alttan koyulaşan katman */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10" aria-hidden="true" />
+          <div className="relative z-10 mx-auto flex min-h-[24rem] max-w-3xl flex-col justify-end px-5 py-10 text-inverse md:min-h-[30rem] md:py-14">
+            <nav aria-label="Sayfa yolu" className="mb-4 flex items-center gap-1.5 text-xs text-white/80">
+              <Link to="/" className="transition-colors hover:text-white">
                 Anasayfa
               </Link>
-              <span>›</span>
-              <Link
-                to="/kategori/$slug"
-                params={{ slug: post.category }}
-                className="hover:text-white transition-colors"
-              >
+              <span aria-hidden="true">/</span>
+              <Link to="/kategori/$slug" params={{ slug: post.category }} className="transition-colors hover:text-white">
                 {cat?.name || "Kategori"}
               </Link>
             </nav>
-            <Link
-              to="/kategori/$slug"
-              params={{ slug: post.category }}
-              className="cat-pill mb-4 w-fit"
-              data-cat={post.category}
-            >
-              {cat?.name}
-            </Link>
-            <h1 className="font-display text-3xl leading-tight font-semibold md:text-5xl drop-shadow-sm">
-              {post.title}
-            </h1>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-inverse/90">
-              <span className="flex items-center gap-2">
-                <Avatar slug={post.author} size={40} />
-                <Link to="/author/$slug" params={{ slug: post.author }} className="font-medium hover:underline">
-                  {author.name}
-                </Link>
-              </span>
+            <h1 className="font-display text-3xl leading-tight font-semibold drop-shadow-sm md:text-5xl">{post.title}</h1>
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85">
+              <Link to="/author/$slug" params={{ slug: post.author }} className="flex items-center gap-2.5 font-medium text-white hover:underline">
+                <Avatar slug={post.author} size={36} link={false} />
+                {author.name}
+              </Link>
               <time dateTime={post.publishedAt}>{formatRelativeTr(post.publishedAt)}</time>
-              <a href="#yorumlar" className="hover:underline">
-                {comments.length} Yorum
-              </a>
               <span className="inline-flex items-center gap-1">
                 <IconClock className="size-3.5" />
-                {minutes} dk
+                {minutes} dk okuma
               </span>
+              <a href="#yorumlar" className="hover:underline">
+                {comments.length} yorum
+              </a>
             </div>
           </div>
         </div>
 
-        <div className="site-wrap grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="site-wrap grid gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="mx-auto w-full max-w-2xl">
-            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-sm text-muted">Bu yazıyı paylaş</p>
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
+              <Link to="/kategori/$slug" params={{ slug: post.category }} className="cat-pill" data-cat={post.category}>
+                {cat?.name}
+              </Link>
+              <div className="flex items-center gap-3">
+                <span className="text-sm text-muted">Paylaş</span>
+                <ShareIcons url={url} title={post.title} />
+              </div>
+            </div>
+
+            <div className="prose-yo" dangerouslySetInnerHTML={{ __html: post.content }} />
+
+            {post.tags.length > 0 ? (
+              <div className="mt-10 flex flex-wrap gap-2">
+                {post.tags.map((t: string) => (
+                  <Link
+                    key={t}
+                    to="/ara"
+                    search={{ q: t }}
+                    rel="tag"
+                    className="rounded-full border border-line px-3 py-1 text-xs text-dim transition-colors hover:border-fg hover:text-fg"
+                  >
+                    #{t}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper px-5 py-4">
+              <p className="font-display text-sm font-semibold">Beğendiysen arkadaşlarınla paylaş</p>
               <ShareIcons url={url} title={post.title} variant="filled" />
             </div>
-            <div className="prose-yo" dangerouslySetInnerHTML={{ __html: post.content }} />
-            <div className="mt-8 flex flex-wrap gap-2">
-              {post.tags.map((t: string) => (
-                <Link
-                  key={t}
-                  to="/ara"
-                  search={{ q: t }}
-                  rel="tag"
-                  className="rounded-full bg-paper px-3 py-1 text-xs text-dim hover:bg-line/60 hover:text-fg transition-colors"
-                >
-                  #{t}
-                </Link>
-              ))}
-            </div>
 
-            {/* Author Profile Box */}
-            <div className="mt-10 flex items-center gap-4 rounded-xl bg-paper p-5 border border-line/60">
-              <Avatar slug={post.author} size={64} />
+            {/* Yazar */}
+            <div className="mt-8 flex items-start gap-4 rounded-2xl border border-line p-5">
+              <Avatar slug={post.author} size={60} />
               <div>
-                <Link
-                  to="/author/$slug"
-                  params={{ slug: author.slug }}
-                  className="font-display text-lg font-semibold hover:text-accent"
-                >
+                <p className="text-xs text-muted">Yazar</p>
+                <Link to="/author/$slug" params={{ slug: author.slug }} className="font-display text-lg font-semibold hover:text-brand">
                   {author.name}
                 </Link>
-                <p className="text-xs text-muted font-medium">{author.role}</p>
-                <p className="mt-1.5 text-sm text-dim leading-relaxed">{author.bio}</p>
+                <p className="text-xs font-medium text-muted">{author.role}</p>
+                <p className="mt-2 text-sm leading-relaxed text-dim">{author.bio}</p>
+                <Link to="/author/$slug" params={{ slug: author.slug }} className="read-more mt-3">
+                  Tüm yazıları <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </div>
 
-            {/* Benzer Yazılar (Bottom Section - 4 Posts) */}
-            <div className="mt-12 border-t border-line/80 pt-8">
-              <h2 className="mb-6 font-display text-xl font-semibold text-fg">
-                Benzer Yazılar
-              </h2>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {bottomRelated.map((p) => {
-                  const rCat = getCategory(p.category);
-                  const rImg = coverUrl(p.image);
-                  return (
-                    <Link
-                      key={p.slug}
-                      to="/$slug"
-                      params={{ slug: p.slug }}
-                      className="group flex flex-col overflow-hidden rounded-xl border border-line bg-paper p-3 transition-all hover:-translate-y-1 hover:shadow-md"
-                    >
-                      <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-neutral-900 border border-white/20">
-                        {rImg ? (
-                          <img
-                            src={rImg}
-                            alt={p.title}
-                            className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-                            loading="lazy"
-                          />
-                        ) : (
-                          <div className="flex size-full items-center justify-center font-bold text-orange-500">
-                            ?
-                          </div>
-                        )}
-                      </div>
-                      <div className="mt-2.5 flex-1 flex flex-col justify-between">
-                        <div>
-                          <span
-                            className="cat-pill text-[9px] px-1.5 py-0.5 mb-1 inline-block"
-                            data-cat={p.category}
-                          >
-                            {rCat?.name}
-                          </span>
-                          <h3 className="font-display text-sm font-bold text-fg leading-snug group-hover:text-accent line-clamp-2">
-                            {p.title}
-                          </h3>
+            {/* Benzer yazılar */}
+            {related.length > 0 ? (
+              <section className="mt-14">
+                <h2 className="mb-6 font-display text-2xl font-semibold">Benzer yazılar</h2>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                  {related.map((p) => {
+                    const rCat = getCategory(p.category);
+                    const rImg = coverUrl(p.image);
+                    return (
+                      <Link key={p.slug} to="/$slug" params={{ slug: p.slug }} className="group block">
+                        <div className="relative aspect-video overflow-hidden rounded-xl bg-neutral-900">
+                          {rImg ? (
+                            <img
+                              src={rImg}
+                              alt=""
+                              className="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : (
+                            <span className="cover-art block size-full" data-cat={p.category} />
+                          )}
                         </div>
-                        <p className="mt-2 text-[0.72rem] text-muted">
+                        <span className="cat-dot mt-3" data-cat={p.category}>
+                          {rCat?.name}
+                        </span>
+                        <h3 className="mt-1 font-display text-base leading-snug font-semibold text-fg line-clamp-2 group-hover:text-brand">
+                          {p.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-muted">
                           {AUTHORS[p.author]?.name || "Recep Aydoğan"} · {formatRelativeTr(p.publishedAt)}
                         </p>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
 
-            {/* Comments Box */}
             <CommentBox comments={comments} />
           </div>
 
-          {/* Right Sidebar */}
-          <aside className="space-y-8">
-            {/* Sıra Sende! Search */}
+          {/* Sağ sütun */}
+          <aside className="space-y-9 lg:sticky lg:top-24 lg:self-start">
+            <SidebarSearch />
             <section>
-              <h3 className="mb-4 font-display text-[1.4rem] font-semibold">Sıra Sende!</h3>
-              <form
-                onSubmit={handleSearch}
-                className="flex items-center gap-2 rounded-full border border-line bg-paper px-4 py-1.5"
-              >
-                <input
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  placeholder="Ne olmasaydı?"
-                  className="min-w-0 flex-1 border-0 bg-transparent py-2 text-sm outline-none"
-                  aria-label="Ne olmasaydı?"
-                />
-                <button
-                  type="submit"
-                  className="flex size-9 items-center justify-center rounded-full bg-brand text-inverse cursor-pointer"
-                  aria-label="Gönder"
-                >
-                  <IconArrow className="size-4" />
-                </button>
-              </form>
+              <h2 className="mb-3 font-display text-lg font-semibold">Takipte kal</h2>
+              <SocialLinks />
             </section>
-
-            {/* Takip Et */}
-            <section>
-              <p className="text-xs tracking-wide text-muted">Bize Katılın</p>
-              <h3 className="mb-3 font-display text-lg font-semibold">Takip Et</h3>
-              <div className="flex gap-2">
-                <a
-                  href={SITE.social.x}
-                  className="social-round"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="X"
-                >
-                  <IconX className="size-3.5" />
-                </a>
-                <a
-                  href={SITE.social.facebook}
-                  className="social-round bg-fb"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Facebook"
-                >
-                  <IconFacebook className="size-3.5" />
-                </a>
-                <a
-                  href={SITE.social.instagram}
-                  className="social-round bg-linear-to-br from-ig-from via-pin to-cat-kultur"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Instagram"
-                >
-                  <IconInstagram className="size-3.5" />
-                </a>
-              </div>
-            </section>
-
+            {sidebarLatest.length > 0 ? (
+              <section>
+                <h2 className="mb-4 font-display text-lg font-semibold">Son eklenenler</h2>
+                <ul className="space-y-4">
+                  {sidebarLatest.map((p) => (
+                    <MiniPost key={p.slug} post={p} meta={formatRelativeTr(p.publishedAt)} />
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <AwardCard />
-
           </aside>
         </div>
       </article>

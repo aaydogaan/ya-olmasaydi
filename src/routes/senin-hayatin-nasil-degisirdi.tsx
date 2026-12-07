@@ -1,5 +1,6 @@
 import type { FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { InfoNote } from "@/components/InfoNote";
 import { PageHeader } from "@/components/PageHeader";
 import { SiteLayout } from "@/components/layout/SiteLayout";
 import { openMailto } from "@/lib/utils";
@@ -35,76 +36,83 @@ function StoryPage() {
 
   return (
     <SiteLayout>
-      <PageHeader title="Senin Hayatın Nasıl Değişirdi?" kicker="Sıra sende" />
+      <PageHeader title="Senin hayatın nasıl değişirdi?" kicker="Sıra sende" />
       <div className="site-wrap max-w-2xl py-12">
-        {/* Banner image */}
-        <div className="mb-8 overflow-hidden rounded-2xl border border-line/60 shadow-sm">
+        <div className="mb-8 overflow-hidden rounded-2xl border border-line shadow-sm">
           <img
             src="/images/banner-senin.jpg"
-            alt="Senin Hayatın Nasıl Değişirdi?"
-            className="w-full h-auto object-cover"
+            alt="Senin hayatın nasıl değişirdi?"
+            width={1000}
+            height={200}
+            className="h-auto w-full object-cover"
           />
         </div>
 
-        {/* Yakında Açılıyor Bildirimi */}
-        <div className="mb-8 rounded-2xl border border-amber-500/25 bg-amber-50/80 p-4 text-xs text-amber-950 flex items-center gap-3 shadow-2xs">
-          <span className="flex size-7 items-center justify-center rounded-xl bg-amber-500 text-white font-bold text-xs shrink-0">
-            ✦
-          </span>
-          <span className="leading-relaxed">
-            <strong>Bu Bölüm Çok Yakında Açılıyor!</strong> Okuyucuların kaleminden çıkan hikâyeler yakında burada yayımlanacak. Kendi senaryonuzu şimdiden gönderebilirsiniz.
-          </span>
-        </div>
-
-        <p className="mb-8 text-base text-dim leading-relaxed">
-          Senin hikayeni duymak için sabırsızlanıyoruz. Dünyada hep var sandığın bir şey bir sabah yok olsa, hayatın nasıl değişirdi?
+        <p className="text-lg leading-relaxed text-dim">
+          Hep var olduğunu düşündüğün bir şey bir sabah ortadan kalksa, senin günün nasıl geçerdi? Telefonun, en sevdiğin
+          yemek, belki her gün yürüdüğün yol. Onu düşünüp bize yazmanı istiyoruz.
+        </p>
+        <p className="mt-4 leading-relaxed text-dim">
+          Uzun olması gerekmiyor, birkaç paragraf yeter. Gerçek bir anından yola çıkarsan hikâyen daha canlı olur.
         </p>
 
-        <form onSubmit={submit} className="space-y-5 rounded-2xl bg-paper p-6 md:p-8 border border-line/60 shadow-xs">
+        <InfoNote title="Gelen hikâyeler nerede yayımlanıyor?" className="mt-8">
+          Okurlardan gelen hikâyeleri topluyoruz. Seçtiklerimizi düzenleyip{" "}
+          <Link
+            to="/kategori/$slug"
+            params={{ slug: "sizden-gelenler" }}
+            className="font-medium text-brand hover:underline"
+          >
+            Sizden Gelenler
+          </Link>{" "}
+          bölümünde yayımlıyoruz.
+        </InfoNote>
+
+        <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-line bg-bg p-6 shadow-(--shadow-post) md:p-8">
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="block text-sm font-medium">
               Ad
-              <input name="first" required className="input-line mt-1.5" />
+              <input name="first" required autoComplete="given-name" className="input-line mt-1.5" />
             </label>
             <label className="block text-sm font-medium">
               Soyad
-              <input name="last" required className="input-line mt-1.5" />
+              <input name="last" required autoComplete="family-name" className="input-line mt-1.5" />
             </label>
           </div>
           <label className="block text-sm font-medium">
             E-posta
-            <input name="email" type="email" required className="input-line mt-1.5" />
+            <input name="email" type="email" required autoComplete="email" className="input-line mt-1.5" />
           </label>
           <label className="block text-sm font-medium">
-            Bizi nereden duydunuz?
+            Bizi nereden duydun?
             <select name="source" className="input-line mt-1.5" defaultValue="">
               <option value="" disabled>
-                Seçiniz
+                Seç
               </option>
               <option>Instagram</option>
               <option>X (Twitter)</option>
               <option>Facebook</option>
-              <option>Google Arama</option>
-              <option>Arkadaş / Tavsiye</option>
+              <option>Google araması</option>
+              <option>Arkadaş tavsiyesi</option>
               <option>Diğer</option>
             </select>
           </label>
           <label className="block text-sm font-medium">
-            Hikâyeniz
+            Hikâyen
             <textarea
               name="story"
               required
-              className="input-line min-h-40 resize-y mt-1.5"
-              placeholder="Ya … olmasaydı, benim hayatım…"
+              className="input-line mt-1.5 min-h-40 resize-y"
+              placeholder="Ya ... olmasaydı, benim hayatım..."
             />
           </label>
-          <button type="submit" className="btn-black w-full sm:w-auto cursor-pointer">
-            Hikâyemi Gönder
+          <button type="submit" className="btn-black w-full sm:w-auto">
+            Hikâyemi gönder
           </button>
+          <p className="text-xs text-muted">
+            Gönder'e bastığında e-posta uygulaman, yazdıkların hazır şekilde açılır. Göndermen yeterli.
+          </p>
         </form>
-        <p className="mt-3 text-xs text-muted">
-          Gönder'e bastığınızda e-posta uygulamanız bilgileriniz hazır şekilde açılır; tek yapmanız gereken göndermek.
-        </p>
       </div>
     </SiteLayout>
   );

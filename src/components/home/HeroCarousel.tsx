@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type TransitionEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { IconChevron } from "@/components/icons";
 import { Avatar } from "@/components/post/Avatar";
@@ -8,144 +8,152 @@ import { useSiteLists } from "@/lib/use-site-lists";
 import { AUTHORS, getCategory } from "@/data/site";
 import { cn } from "@/lib/utils";
 
-const SLIDE_MS = 5500;
-const TRANSITION = "transform 1100ms cubic-bezier(0.22, 0.61, 0.36, 1)";
+const SLIDE_MS = 6000;
+const DURATION_MS = 850;
+const EASE = "cubic-bezier(0.33, 1, 0.68, 1)"; // yumuşak "ease-out"
+/** Ekranda aynı anda en fazla görünen kart sayısı (CSS --carousel-cols tavanı) */
+const CLONES = 4;
 
+/**
+ * Anasayfa slider'ı. Yazılar sunucuda her istekte rastgele seçilir
+ * (getSiteLists), bu yüzden her girişte farklı yazılar gelir; sunucu ve
+ * tarayıcı aynı listeyi kullandığı için sayfa açılırken kartlar yer değiştirmez.
+ *
+ * Sonsuz döngü: ilk CLONES kart sona kopyalanır; sona gelince animasyonsuz
+ * başa atlanır.
+ */
 export function HeroCarousel() {
-  const basePosts = useSiteLists().slides;
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [isTransitioning, setIsTransitioning] = useState(true);
-  const [isPaused, setIsPaused] = useState(false);
+  const slides = useSiteLists().slides;
+  const total = slides.length;
+  const [index, setIndex] = useState(0);
+  const [animate, setAnimate] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const busy = useRef(false);
   const touchStartX = useRef<number | null>(null);
 
-  const totalOriginal = basePosts.length;
-  // Clone the first 4 items to the end for seamless looping
-  const extendedPosts = [...basePosts, ...basePosts.slice(0, 4)];
+  const extended = total > 0 ? [...slides, ...slides.slice(0, CLONES)] : [];
 
-  // Auto slide every 4.5 seconds (one article at a time)
+  const go = useCallback(
+    (dir: 1 | -1) => {
+      if (total === 0 || busy.current) return;
+      busy.current = true;
+      // Güvenlik: transitionend hiç gelmezse (ör. sekme arka planda) kilitli kalmasın
+      window.setTimeout(() => (busy.current = false), DURATION_MS + 150);
+      if (dir === -1 && index === 0) {
+        // Baştaysak: animasyonsuz kopya bölgesine geç, sonra bir geri kay
+        setAnimate(false);
+        setIndex(total);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            setAnimate(true);
+            setIndex(total - 1);
+          }),
+        );
+        return;
+      }
+      setAnimate(true);
+      setIndex((i) => i + dir);
+    },
+    [index, total],
+  );
+
+  // Otomatik kayma: sekme gizliyken, fare üstündeyken veya
+  // "hareketi azalt" tercihinde durur
   useEffect(() => {
-    if (isPaused || totalOriginal === 0) return;
+    if (paused || total < 2) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = window.setInterval(() => {
-      if (document.hidden) return;
-      setCurrentIndex((prev) => prev + 1);
-      setIsTransitioning(true);
+    const id = window.setInterval(() => {
+      if (!document.hidden) go(1);
     }, SLIDE_MS);
+    return () => window.clearInterval(id);
+  }, [paused, total, go]);
 
-    return () => window.clearInterval(interval);
-  }, [isPaused, totalOriginal]);
-
-  // Handle seamless loop reset when transition ends
-  const handleTransitionEnd = () => {
-    if (currentIndex >= totalOriginal) {
-      setIsTransitioning(false);
-      setCurrentIndex(0);
+  function onTransitionEnd(e: TransitionEvent<HTMLDivElement>) {
+    // Kartların kendi (hover) animasyonları da buraya kabarcıklanır; sadece
+    // şeridin kendi kaymasını dikkate al
+    if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
+    busy.current = false;
+    if (index >= total) {
+      setAnimate(false);
+      setIndex(index - total);
     }
-  };
+  }
 
-  // Re-enable transitions after instant reset
+  // Animasyonsuz atlamadan sonra bir sonraki karede animasyonu geri aç
   useEffect(() => {
-    if (!isTransitioning) {
-      const frame = requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setIsTransitioning(true);
-        });
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-  }, [isTransitioning]);
-
-  const prev = () => {
-    if (currentIndex === 0) {
-      // Jump to end clones without transition then slide
-      setIsTransitioning(false);
-      setCurrentIndex(totalOriginal);
+    if (animate) return;
+    const id = requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          setIsTransitioning(true);
-          setCurrentIndex(totalOriginal - 1);
-        });
-      });
-    } else {
-      setIsTransitioning(true);
-      setCurrentIndex((prev) => prev - 1);
-    }
-  };
+        setAnimate(true);
+        busy.current = false;
+      }),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [animate]);
 
-  const next = () => {
-    setIsTransitioning(true);
-    setCurrentIndex((prev) => prev + 1);
-  };
-
-  // Touch swipe support for mobile
-  const handleTouchStart = (e: React.TouchEvent) => {
+  function onTouchStart(e: React.TouchEvent) {
     touchStartX.current = e.touches[0].clientX;
-    setIsPaused(true);
-  };
+    setPaused(true);
+  }
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX.current === null) return;
-    const diff = touchStartX.current - e.changedTouches[0].clientX;
-    if (diff > 40) {
-      next();
-    } else if (diff < -40) {
-      prev();
+  function onTouchEnd(e: React.TouchEvent) {
+    if (touchStartX.current !== null) {
+      const diff = touchStartX.current - e.changedTouches[0].clientX;
+      if (diff > 40) go(1);
+      else if (diff < -40) go(-1);
     }
     touchStartX.current = null;
-    setIsPaused(false);
-  };
+    setPaused(false);
+  }
+
+  if (total === 0) return null;
+  const active = ((index % total) + total) % total;
+
+  const navBtn =
+    "absolute top-1/2 z-30 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-black/5 bg-white/95 text-fg shadow-lg backdrop-blur-sm transition hover:scale-105 active:scale-95 md:flex";
 
   return (
     <section
       className="relative w-full overflow-hidden bg-bg py-4 md:py-6"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      aria-roledescription="carousel"
+      aria-label="Öne çıkan yazılar"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
     >
-      {/* Edge Navigation Buttons (Desktop) */}
-      <button
-        type="button"
-        onClick={prev}
-        className="absolute top-1/2 left-2 lg:left-4 z-30 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-lg backdrop-blur-sm hover:bg-white hover:scale-105 active:scale-95 transition-all md:flex cursor-pointer border border-neutral-200/80"
-        aria-label="Önceki Yazı"
-      >
+      <button type="button" onClick={() => go(-1)} className={cn(navBtn, "left-2 lg:left-4")} aria-label="Önceki yazı">
         <IconChevron className="size-5 rotate-180" />
       </button>
-      <button
-        type="button"
-        onClick={next}
-        className="absolute top-1/2 right-2 lg:right-4 z-30 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-neutral-900 shadow-lg backdrop-blur-sm hover:bg-white hover:scale-105 active:scale-95 transition-all md:flex cursor-pointer border border-neutral-200/80"
-        aria-label="Sonraki Yazı"
-      >
+      <button type="button" onClick={() => go(1)} className={cn(navBtn, "right-2 lg:right-4")} aria-label="Sonraki yazı">
         <IconChevron className="size-5" />
       </button>
 
-      {/* Carousel Track Container */}
-      <div
-        className="w-full overflow-hidden px-2 sm:px-4 lg:px-5"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
+      <div className="w-full overflow-hidden px-2 sm:px-4 lg:px-5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div
           className="flex"
           style={{
-            transform: `translateX(calc(-${currentIndex} * (100% + var(--carousel-gap, 14px)) / var(--carousel-cols)))`,
-            transition: isTransitioning ? TRANSITION : "none",
-            willChange: "transform",
             gap: "var(--carousel-gap)",
+            transform: `translate3d(calc(-${index} * (100% + var(--carousel-gap)) / var(--carousel-cols)), 0, 0)`,
+            transition: animate ? `transform ${DURATION_MS}ms ${EASE}` : "none",
+            willChange: "transform",
           }}
-          onTransitionEnd={handleTransitionEnd}
+          onTransitionEnd={onTransitionEnd}
         >
-          {extendedPosts.map((slide, i) => {
+          {extended.map((slide, i) => {
             const cat = getCategory(slide.category);
             const author = AUTHORS[slide.author];
+            const isClone = i >= total;
             return (
               <div
                 key={`${slide.slug}-${i}`}
                 className="carousel-slide-item shrink-0"
+                aria-hidden={isClone || undefined}
               >
                 <Link
                   to="/$slug"
                   params={{ slug: slide.slug }}
+                  tabIndex={isClone ? -1 : undefined}
                   className="group relative block size-full overflow-hidden rounded-2xl bg-neutral-900 shadow-md transition-shadow duration-300 hover:shadow-xl"
                   style={{ aspectRatio: "4 / 3.3" }}
                 >
@@ -156,30 +164,21 @@ export function HeroCarousel() {
                     image={slide.image}
                     mark={false}
                     zoomOnHover={false}
-                    priority={i < 4}
+                    priority={i < CLONES}
                     className="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/25 to-transparent p-4 text-inverse md:p-6">
-                    <span
-                      className="cat-pill mb-2 w-fit"
-                      data-cat={slide.category}
-                    >
+                    <span className="cat-pill mb-2 w-fit" data-cat={slide.category}>
                       {cat?.name}
                     </span>
                     <h3 className="font-display text-[1.3rem] leading-tight font-semibold text-white drop-shadow-sm line-clamp-2 md:text-[1.6rem] xl:text-[1.85rem]">
                       {slide.title}
                     </h3>
-
-                    {/* Author Info */}
                     <div className="mt-3 flex items-center gap-2.5">
                       <Avatar slug={slide.author} size={34} link={false} />
                       <div className="text-[0.8rem] leading-tight text-white">
-                        <p className="font-medium italic text-white/90">
-                          tarafından {author?.name || "Recep Aydoğan"}
-                        </p>
-                        <p className="text-[0.74rem] text-white/75 mt-0.5">
-                          {formatRelativeTr(slide.publishedAt)}
-                        </p>
+                        <p className="font-medium text-white/90">{author?.name || "Recep Aydoğan"}</p>
+                        <p className="mt-0.5 text-[0.74rem] text-white/75">{formatRelativeTr(slide.publishedAt)}</p>
                       </div>
                     </div>
                   </div>
@@ -190,21 +189,32 @@ export function HeroCarousel() {
         </div>
       </div>
 
-      {/* Mobile Controls */}
-      <div className="mt-4 flex justify-center gap-6 md:hidden">
+      {/* Konum göstergesi + mobil oklar */}
+      <div className="mt-4 flex items-center justify-center gap-4">
         <button
           type="button"
-          onClick={prev}
-          className="flex size-10 items-center justify-center rounded-full bg-paper border border-line cursor-pointer shadow-sm active:scale-95 transition-transform"
-          aria-label="Önceki Yazı"
+          onClick={() => go(-1)}
+          className="flex size-9 items-center justify-center rounded-full border border-line bg-paper shadow-sm transition-transform active:scale-95 md:hidden"
+          aria-label="Önceki yazı"
         >
           <IconChevron className="size-4 rotate-180" />
         </button>
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          {slides.map((s, i) => (
+            <span
+              key={s.slug}
+              className={cn(
+                "h-1.5 rounded-full transition-all duration-300",
+                i === active ? "w-5 bg-ink" : "w-1.5 bg-neutral-300",
+              )}
+            />
+          ))}
+        </div>
         <button
           type="button"
-          onClick={next}
-          className="flex size-10 items-center justify-center rounded-full bg-paper border border-line cursor-pointer shadow-sm active:scale-95 transition-transform"
-          aria-label="Sonraki Yazı"
+          onClick={() => go(1)}
+          className="flex size-9 items-center justify-center rounded-full border border-line bg-paper shadow-sm transition-transform active:scale-95 md:hidden"
+          aria-label="Sonraki yazı"
         >
           <IconChevron className="size-4" />
         </button>

@@ -166,15 +166,13 @@ const summarize = (p: PublicPost): PostSummary => ({
   readMinutes: p.readMinutes,
 });
 
-/** Güne göre sabit karıştırma: aynı gün herkes aynı sırayı görür */
-function dailyShuffle<T>(arr: T[]): T[] {
-  const day = new Date().toISOString().slice(0, 10);
-  let seed = 0;
-  for (const ch of day) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
+/**
+ * Rastgele karıştırma. Sunucuda her istekte çalışır, böylece anasayfaya her
+ * girişte slider farklı yazılarla açılır (tarayıcı aynı listeyi aldığı için
+ * hidrasyon uyumsuzluğu olmaz).
+ */
+function shuffle<T>(arr: T[]): T[] {
+  const rand = Math.random;
   const out = [...arr];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
@@ -194,7 +192,7 @@ export async function getSiteLists(): Promise<SiteLists> {
   const flagged = posts.filter((p) => p.hero);
   const picks = (flagged.length >= 3 ? flagged : posts.slice(4)).slice(0, 3);
   return {
-    slides: dailyShuffle(withImage.length > 0 ? withImage : posts).slice(0, 14).map(summarize),
+    slides: shuffle(withImage.length > 0 ? withImage : posts).slice(0, 12).map(summarize),
     featured: popular.slice(0, 4).map(summarize),
     latest: posts.slice(0, 4).map(summarize),
     editorPicks: picks.map(summarize),

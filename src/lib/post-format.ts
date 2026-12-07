@@ -66,10 +66,10 @@ export function formatRelativeTr(iso: string, now = new Date()) {
   const diff = now.getTime() - then.getTime();
   const days = Math.max(0, Math.floor(diff / 86400000));
   if (days < 1) return "Bugün";
-  if (days < 7) return `${days} gün Önce`;
+  if (days < 7) return `${days} gün önce`;
   const months = Math.floor(days / 30);
-  if (months < 1) return `${Math.floor(days / 7)} hf Önce`;
-  if (months < 12) return `${months} ay Önce`;
+  if (months < 1) return `${Math.floor(days / 7)} hafta önce`;
+  if (months < 12) return `${months} ay önce`;
   const years = Math.floor(months / 12);
-  return `${years} yıl Önce`;
+  return `${years} yıl önce`;
 }

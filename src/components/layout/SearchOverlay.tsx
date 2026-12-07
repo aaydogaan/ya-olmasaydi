@@ -75,7 +75,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-bg/97 backdrop-blur-sm"
+      className="anim-fade-in fixed inset-0 z-50 overflow-y-auto bg-bg/97 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Sitede ara"
@@ -112,7 +112,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
 
         {query.length < 2 ? (
           <div className="mt-6">
-            <p className="mb-3 text-xs tracking-wide text-muted uppercase">Popüler aramalar</p>
+            <p className="mb-3 text-sm font-medium text-muted">Popüler aramalar</p>
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <button
