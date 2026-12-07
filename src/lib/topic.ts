@@ -37,3 +37,13 @@ export function titleMatchesTopic(title: string, core: string): boolean {
   const t = topicKey(topicCore(title)).split(" ").filter(Boolean);
   return q.every((qw) => t.some((tw) => tw.startsWith(qw) || (tw.length >= 3 && qw.startsWith(tw))));
 }
+
+/* Herkese açık panoda görünecek önerilerde kaba kelime süzgeci */
+const BAD_EXACT = new Set(["amk", "aq", "oç", "göt", "sik", "piç", "mk", "sg"]);
+const BAD_PREFIX = ["orospu", "yarrak", "amcık", "amına", "siktir", "sikik", "pezevenk", "yavşak", "kahpe", "ibne", "sürtük", "gavat"];
+
+export function isOffensive(core: string): boolean {
+  return topicKey(core)
+    .split(" ")
+    .some((w) => BAD_EXACT.has(w) || BAD_PREFIX.some((b) => w.startsWith(b)));
+}

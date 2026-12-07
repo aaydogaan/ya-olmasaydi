@@ -1,5 +1,6 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { NotFoundPage } from "@/components/NotFoundPage";
 import { PostCard } from "@/components/post/PostCard";
 import { CATEGORIES, getCategory } from "@/data/site";
 import { coverUrl } from "@/lib/utils";
@@ -70,16 +71,7 @@ export const Route = createFileRoute("/kategori/$slug")({
     };
   },
   component: CategoryPage,
-  notFoundComponent: () => (
-    <SiteLayout>
-      <div className="site-wrap py-24 text-center">
-        <h1 className="font-display text-3xl font-semibold">Kategori bulunamadı</h1>
-        <Link to="/" className="btn-black mt-6 inline-flex">
-          Anasayfaya dön
-        </Link>
-      </div>
-    </SiteLayout>
-  ),
+  notFoundComponent: () => <NotFoundPage kind="kategori" />,
 });
 
 function CategoryPage() {

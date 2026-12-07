@@ -4,7 +4,7 @@ import { getSql } from "./db";
 import { assertAdminSession } from "./admin-session";
 import { POLL_OPTIONS, type PollResult } from "./poll";
 import { getAllPublicPosts } from "./public-posts";
-import { titleMatchesTopic, topicCore, topicKey, topicTitle } from "./topic";
+import { isOffensive, titleMatchesTopic, topicCore, topicKey, topicTitle } from "./topic";
 import {
   FormError,
   cleanEmail,
@@ -370,17 +370,23 @@ export const checkTopicAction = createServerFn({ method: "GET" })
   });
 
 export type SuggestResult =
-  | { ok: true; exists: TopicMatch[]; title: string; votes: number }
+  | { ok: true; exists: TopicMatch[]; title: string; votes: number; id?: number }
   | { ok: false; message: string };
 
+function voterHashOf(voter: unknown): string | null {
+  if (typeof voter !== "string" || voter.length < 10 || voter.length > 100) return null;
+  return crypto.createHash("sha256").update(`oneri:${voter}`).digest("hex").slice(0, 32);
+}
+
 export const suggestTopicAction = createServerFn({ method: "POST" })
-  .validator((d: GuardInput & { topic: string }) => d)
+  .validator((d: GuardInput & { topic: string; voter?: string }) => d)
   .handler(async ({ data }): Promise<SuggestResult> => {
     try {
       const core = topicCore(cleanText(data.topic, "Konu", { min: 2, max: 100 }));
       const key = topicKey(core);
       if (key.length < 2) throw new FormError("Biraz daha açık yazar mısın? Örneğin: para");
       if (tooManyLinks(core, 0)) throw new FormError("Konuya bağlantı ekleyemezsin.");
+      if (isOffensive(core)) throw new FormError("Bu konuyu alamıyoruz, başka bir şey dener misin?");
       const title = topicTitle(core);
 
       const exists = await findTopicMatches(core);
@@ -389,18 +395,112 @@ export const suggestTopicAction = createServerFn({ method: "POST" })
 
       const hash = ipHash();
       rateLimit("oneri", hash, 10, HOUR);
+      const voter = voterHashOf(data.voter) ?? `ip:${hash}`;
       const sql = await getSql();
-      const [row] = await sql<{ votes: number }>`
-        insert into topic_suggestions (topic, topic_key, ip_hash)
-        values (${core}, ${key}, ${hash})
-        on conflict (topic_key) do update
-          set votes = topic_suggestions.votes + 1, last_at = now()
-        returning votes`;
-      return { ok: true, exists: [], title, votes: Number(row?.votes ?? 1) };
+      const [row] = await sql<{ id: number; votes: number }>`
+        insert into topic_suggestions (topic, topic_key, ip_hash, votes)
+        values (${core}, ${key}, ${hash}, 0)
+        on conflict (topic_key) do update set last_at = now()
+        returning id, votes`;
+      let votes = Number(row?.votes ?? 0);
+      const added = await sql`
+        insert into suggestion_votes (suggestion_id, voter_hash) values (${row.id}, ${voter})
+        on conflict do nothing returning suggestion_id`;
+      if (added.length > 0) {
+        const [u] = await sql<{ votes: number }>`
+          update topic_suggestions set votes = votes + 1 where id = ${row.id} returning votes`;
+        votes = Number(u?.votes ?? votes + 1);
+      }
+      return { ok: true, exists: [], title, votes: Math.max(1, votes), id: Number(row.id) };
     } catch (err) {
       if (err instanceof FormError) return { ok: false, message: err.message };
       console.error("[öneri] kayıt hatası:", err);
       return { ok: false, message: "Önerin kaydedilemedi, biraz sonra tekrar dener misin?" };
+    }
+  });
+
+export type PublicSuggestion = {
+  id: number;
+  title: string;
+  votes: number;
+  status: "new" | "planned" | "done";
+  postSlug?: string;
+};
+
+/** Herkese açık pano: oylamadaki ve yazılmış öneriler */
+export const getPublicSuggestionsAction = createServerFn({ method: "GET" }).handler(
+  async (): Promise<{ open: PublicSuggestion[]; done: PublicSuggestion[] }> => {
+    try {
+      const sql = await getSql();
+      const rows = await sql<{ id: number; topic: string; votes: number; status: PublicSuggestion["status"] }>`
+        select id, topic, votes, status from topic_suggestions
+        where status in ('new', 'planned', 'done')
+        order by votes desc, last_at desc limit 200`;
+      const posts = await getAllPublicPosts();
+      const map = (r: (typeof rows)[number]): PublicSuggestion => ({
+        id: Number(r.id),
+        title: topicTitle(r.topic),
+        votes: Number(r.votes),
+        status: r.status,
+        postSlug: r.status === "done" ? posts.find((p) => titleMatchesTopic(p.title, r.topic))?.slug : undefined,
+      });
+      return {
+        open: rows.filter((r) => r.status !== "done" && !isOffensive(r.topic)).slice(0, 100).map(map),
+        done: rows.filter((r) => r.status === "done").slice(0, 50).map(map),
+      };
+    } catch (err) {
+      console.error("[öneri] pano okunamadı:", err);
+      return { open: [], done: [] };
+    }
+  },
+);
+
+export const voteSuggestionAction = createServerFn({ method: "POST" })
+  .validator((d: { id: number; voter: string; on: boolean }) => d)
+  .handler(async ({ data }): Promise<{ ok: boolean; votes?: number; message?: string }> => {
+    try {
+      const id = Number(data.id);
+      const voter = voterHashOf(data.voter);
+      if (!Number.isInteger(id) || id <= 0 || !voter) throw new FormError("Oy kaydedilemedi.");
+      rateLimit("oneri-oy", ipHash(), 120, HOUR);
+      const sql = await getSql();
+      const [s] = await sql<{ status: string }>`select status from topic_suggestions where id = ${id}`;
+      if (!s || !["new", "planned"].includes(s.status)) throw new FormError("Bu öneri artık oylamada değil.");
+      if (data.on) {
+        const added = await sql`insert into suggestion_votes (suggestion_id, voter_hash) values (${id}, ${voter})
+                                on conflict do nothing returning suggestion_id`;
+        if (added.length) await sql`update topic_suggestions set votes = votes + 1 where id = ${id}`;
+      } else {
+        const removed = await sql`delete from suggestion_votes where suggestion_id = ${id} and voter_hash = ${voter}
+                                  returning suggestion_id`;
+        if (removed.length) await sql`update topic_suggestions set votes = greatest(votes - 1, 0) where id = ${id}`;
+      }
+      const [r] = await sql<{ votes: number }>`select votes from topic_suggestions where id = ${id}`;
+      return { ok: true, votes: Number(r?.votes ?? 0) };
+    } catch (err) {
+      if (err instanceof FormError) return { ok: false, message: err.message };
+      console.error("[öneri] oy hatası:", err);
+      return { ok: false, message: "Oyun kaydedilemedi, biraz sonra tekrar dene." };
+    }
+  });
+
+let requestedCache: { at: number; rows: { topic: string; votes: number }[] } | null = null;
+
+/** Yazı okurların isteğiyle mi yazıldı? ("Bunu siz istediniz" etiketi) */
+export const getRequestedByReadersAction = createServerFn({ method: "GET" })
+  .validator((title: string) => String(title ?? "").slice(0, 300))
+  .handler(async ({ data: title }): Promise<number | null> => {
+    try {
+      if (!requestedCache || Date.now() - requestedCache.at > 60_000) {
+        const sql = await getSql();
+        const rows = await sql<{ topic: string; votes: number }>`
+          select topic, votes from topic_suggestions where status = 'done'`;
+        requestedCache = { at: Date.now(), rows: rows.map((r) => ({ topic: r.topic, votes: Number(r.votes) })) };
+      }
+      const hit = requestedCache.rows.find((r) => titleMatchesTopic(title, r.topic));
+      return hit ? Math.max(1, hit.votes) : null;
+    } catch {
+      return null;
     }
   });
 
@@ -435,6 +535,7 @@ export const adminUpdateSuggestionAction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertAdminSession();
     const sql = await getSql();
+    requestedCache = null;
     if (data.action === "delete") await sql`delete from topic_suggestions where id = ${data.id}`;
     else if (["new", "planned", "done", "rejected"].includes(data.action)) {
       await sql`update topic_suggestions set status = ${data.action} where id = ${data.id}`;

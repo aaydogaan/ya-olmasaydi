@@ -11,6 +11,7 @@ const STATIC_PAGES = [
   "iletisim",
   "yazar-ol",
   "senin-hayatin-nasil-degisirdi",
+  "oneriler",
   "sartlar-ve-kosullar",
   "gizlilik-politikasi",
 ];

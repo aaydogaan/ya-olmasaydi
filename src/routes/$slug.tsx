@@ -1,3 +1,4 @@
+import { useMemo, useRef } from "react";
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { IconClock, IconDice } from "@/components/icons";
 import { AwardCard } from "@/components/home/AwardCard";
@@ -5,15 +6,18 @@ import { SidebarSearch } from "@/components/home/SidebarSearch";
 import { SocialLinks } from "@/components/SocialLinks";
 import { MiniPost } from "@/components/post/MiniPost";
 import { SiteLayout } from "@/components/layout/SiteLayout";
+import { NotFoundPage } from "@/components/NotFoundPage";
 import { Avatar } from "@/components/post/Avatar";
 import { CommentBox } from "@/components/post/CommentBox";
 import { PollBox } from "@/components/post/PollBox";
+import { NextScenario, ReadingProgress, TableOfContents, withHeadingIds } from "@/components/post/ReadingAids";
 import { StoryShareButton } from "@/components/post/StoryShareButton";
 import { Cover } from "@/components/post/Cover";
 import { ShareIcons } from "@/components/post/ShareIcons";
 import { formatRelativeTr, readTime } from "@/lib/post-format";
 import { AUTHORS, getCategory } from "@/data/site";
 import { getPublicPostAction } from "@/lib/public-actions";
+import { getRequestedByReadersAction } from "@/lib/interaction-actions";
 import { clampDescription, seoTitle } from "@/lib/seo";
 import { coverUrl } from "@/lib/utils";
 import { useSiteLists } from "@/lib/use-site-lists";
@@ -22,7 +26,8 @@ export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
     const res = await getPublicPostAction({ data: params.slug });
     if (!res) throw notFound();
-    return res;
+    const requestedBy = await getRequestedByReadersAction({ data: res.post.title }).catch(() => null);
+    return { ...res, requestedBy };
   },
   head: ({ loaderData }) => {
     const post = loaderData?.post;
@@ -135,32 +140,27 @@ export const Route = createFileRoute("/$slug")({
     };
   },
   component: PostPage,
-  notFoundComponent: () => (
-    <SiteLayout>
-      <div className="site-wrap py-24 text-center">
-        <h1 className="font-display text-3xl font-semibold">Sayfa bulunamadı</h1>
-        <p className="mt-3 text-muted">Aradığınız yazı yok ya da taşınmış olabilir.</p>
-        <Link to="/" className="btn-black mt-6 inline-flex">
-          Anasayfaya dön
-        </Link>
-      </div>
-    </SiteLayout>
-  ),
+  notFoundComponent: () => <NotFoundPage kind="yazı" />,
 });
 
 function PostPage() {
-  const { post, related, comments } = Route.useLoaderData();
+  const { post, related, comments, requestedBy } = Route.useLoaderData();
   const { latest } = useSiteLists();
   const cat = getCategory(post.category);
   const author = AUTHORS[post.author as keyof typeof AUTHORS] || AUTHORS.recep;
   const minutes = readTime(post);
   const sidebarLatest = latest.filter((p) => p.slug !== post.slug).slice(0, 4);
+  const { html, toc } = useMemo(() => withHeadingIds(post.content), [post.content]);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const next = related[0] ?? sidebarLatest[0];
 
   // Paylaşımlarda her zaman kanonik adres (SSR ve tarayıcıda aynı → hidrasyon uyumsuzluğu yok)
   const url = `https://yaolmasaydi.com/${post.slug}`;
 
   return (
     <SiteLayout>
+      <ReadingProgress target={bodyRef} />
       <article>
         {/* Kapak */}
         <div className="relative isolate min-h-[24rem] overflow-hidden md:min-h-[30rem]">
@@ -207,16 +207,31 @@ function PostPage() {
         <div className="site-wrap grid gap-12 py-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="mx-auto w-full max-w-2xl">
             <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-5">
-              <Link to="/kategori/$slug" params={{ slug: post.category }} className="cat-pill" data-cat={post.category}>
-                {cat?.name}
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link to="/kategori/$slug" params={{ slug: post.category }} className="cat-pill" data-cat={post.category}>
+                  {cat?.name}
+                </Link>
+                {requestedBy ? (
+                  <Link
+                    to="/oneriler"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand transition-colors hover:bg-brand/15"
+                    title="Bu senaryo okurların önerisiyle yazıldı"
+                  >
+                    Bunu siz istediniz
+                    {requestedBy > 1 ? <span className="font-normal opacity-80">· {requestedBy} okur</span> : null}
+                  </Link>
+                ) : null}
+              </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm text-muted">Paylaş</span>
                 <ShareIcons url={url} title={post.title} />
               </div>
             </div>
 
-            <div className="prose-yo" dangerouslySetInnerHTML={{ __html: post.content }} />
+            <TableOfContents items={toc} />
+
+            <div ref={bodyRef} className="prose-yo" dangerouslySetInnerHTML={{ __html: html }} />
+            <div ref={endRef} aria-hidden="true" />
 
             <PollBox slug={post.slug} title={post.title} />
 
@@ -333,6 +348,7 @@ function PostPage() {
           </aside>
         </div>
       </article>
+      <NextScenario post={next} sentinel={endRef} />
     </SiteLayout>
   );
 }

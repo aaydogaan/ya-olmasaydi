@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { IconArrow, IconDice } from "@/components/icons";
+import { IconArrow, IconDice, IconTrend } from "@/components/icons";
 import { getCategory } from "@/data/site";
 import { checkTopicAction, suggestTopicAction, type TopicMatch } from "@/lib/interaction-actions";
 import { topicCore, topicTitle } from "@/lib/topic";
 import { coverUrl } from "@/lib/utils";
+import { readVotedSuggestions, saveVotedSuggestions, voterId } from "@/lib/voter";
 
 type Sent = { title: string; votes: number };
 
@@ -12,7 +13,7 @@ type Sent = { title: string; votes: number };
  * Sağ sütundaki "Sıra sende" kutusu: okur aklındaki konuyu yazar.
  * Sitede o senaryo varsa yazıya yönlendirir, yoksa öneri olarak yönetim paneline gönderir.
  */
-export function SidebarSearch() {
+export function SidebarSearch({ onSuggested }: { onSuggested?: () => void } = {}) {
   const [q, setQ] = useState("");
   const [matches, setMatches] = useState<TopicMatch[]>([]);
   const [checking, setChecking] = useState(false);
@@ -62,15 +63,17 @@ export function SidebarSearch() {
     setError(null);
     setSending(true);
     try {
-      const res = await suggestTopicAction({ data: { topic: q, website, startedAt } });
+      const res = await suggestTopicAction({ data: { topic: q, website, startedAt, voter: voterId() } });
       if (!res.ok) {
         setError(res.message);
       } else if (res.exists.length > 0) {
         setMatches(res.exists);
         setCheckedFor(core);
       } else {
+        if (res.id) saveVotedSuggestions(readVotedSuggestions().add(res.id));
         setSent({ title: res.title, votes: res.votes });
         setQ("");
+        onSuggested?.();
       }
     } catch {
       setError("Bağlantı sorunu oldu, tekrar dener misin?");
@@ -96,13 +99,18 @@ export function SidebarSearch() {
               ? ` senaryosunu senden önce ${sent.votes - 1} kişi daha istemiş. Sıraya aldık.`
               : " listemize eklendi. Yazıldığında sitede göreceksin."}
           </p>
-          <button
-            type="button"
-            onClick={() => setSent(null)}
-            className="mt-3 text-sm font-semibold text-brand hover:underline"
-          >
-            Bir konu daha öner
-          </button>
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+            <button
+              type="button"
+              onClick={() => setSent(null)}
+              className="text-sm font-semibold text-brand hover:underline"
+            >
+              Bir konu daha öner
+            </button>
+            <Link to="/oneriler" className="text-sm font-semibold text-dim hover:text-fg">
+              Panoda gör ›
+            </Link>
+          </div>
         </div>
       ) : (
         <form onSubmit={submit} className="relative">
@@ -191,14 +199,23 @@ export function SidebarSearch() {
         </form>
       )}
 
-      <Link
-        to="/rastgele"
-        search={{ haric: undefined }}
-        className="mt-3 inline-flex items-center gap-2 text-sm font-medium text-dim transition-colors hover:text-brand"
-      >
-        <IconDice className="size-4" />
-        Karar veremedin mi? Beni şaşırt
-      </Link>
+      <div className="mt-3 flex flex-col items-start gap-2">
+        <Link
+          to="/oneriler"
+          className="inline-flex items-center gap-2 text-sm font-medium text-dim transition-colors hover:text-brand"
+        >
+          <IconTrend className="size-4" />
+          En çok istenen senaryolar
+        </Link>
+        <Link
+          to="/rastgele"
+          search={{ haric: undefined }}
+          className="inline-flex items-center gap-2 text-sm font-medium text-dim transition-colors hover:text-brand"
+        >
+          <IconDice className="size-4" />
+          Karar veremedin mi? Beni şaşırt
+        </Link>
+      </div>
     </section>
   );
 }

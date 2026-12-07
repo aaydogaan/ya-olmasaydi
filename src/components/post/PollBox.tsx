@@ -2,23 +2,9 @@ import { useEffect, useState } from "react";
 import { getPollAction, votePollAction } from "@/lib/interaction-actions";
 import { POLL_OPTIONS, pollQuestion, type PollResult } from "@/lib/poll";
 import { cn } from "@/lib/utils";
+import { voterId } from "@/lib/voter";
 
-const VOTER_KEY = "yo-voter";
 const votedKey = (slug: string) => `yo-anket:${slug}`;
-
-/** Ziyaretçiye özel rastgele kimlik (sadece bu tarayıcıda, tekrar oy vermeyi önlemek için) */
-function voterId(): string {
-  try {
-    let id = localStorage.getItem(VOTER_KEY);
-    if (!id) {
-      id = crypto.randomUUID();
-      localStorage.setItem(VOTER_KEY, id);
-    }
-    return id;
-  } catch {
-    return crypto.randomUUID();
-  }
-}
 
 /** Yazı sonu tek soruluk anket. Oy verince sonuçlar yüzde olarak görünür. */
 export function PollBox({ slug, title }: { slug: string; title: string }) {

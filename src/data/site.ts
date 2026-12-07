@@ -128,6 +128,7 @@ export const PAGE_LINKS = [
 ];
 
 export const LEGAL_LINKS = [
+  { href: "/oneriler", label: "Senaryo istekleri" },
   { href: "/sartlar-ve-kosullar", label: "Şartlar ve Koşullar" },
   { href: "/gizlilik-politikasi", label: "Gizlilik Politikası" },
   { href: "/hakkimizda", label: "Hakkımızda" },

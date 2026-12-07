@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { CATEGORIES } from "@/data/site";
 
 const PAGES = [
+  { to: "/oneriler" as const, label: "En çok istenen senaryolar" },
   { to: "/hakkimizda" as const, label: "Hakkımızda" },
   { to: "/ya-podcast" as const, label: "Podcast" },
   { to: "/iletisim" as const, label: "İletişim" },

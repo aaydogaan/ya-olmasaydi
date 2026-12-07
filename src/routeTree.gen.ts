@@ -15,6 +15,7 @@ import { Route as AraRouteImport } from './routes/ara'
 import { Route as GizlilikPolitikasiRouteImport } from './routes/gizlilik-politikasi'
 import { Route as HakkimizdaRouteImport } from './routes/hakkimizda'
 import { Route as IletisimRouteImport } from './routes/iletisim'
+import { Route as OnerilerRouteImport } from './routes/oneriler'
 import { Route as RastgeleRouteImport } from './routes/rastgele'
 import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as SartlarVeKosullarRouteImport } from './routes/sartlar-ve-kosullar'
@@ -64,6 +65,11 @@ const HakkimizdaRoute = HakkimizdaRouteImport.update({
 const IletisimRoute = IletisimRouteImport.update({
   id: '/iletisim',
   path: '/iletisim',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnerilerRoute = OnerilerRouteImport.update({
+  id: '/oneriler',
+  path: '/oneriler',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RastgeleRoute = RastgeleRouteImport.update({
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/oneriler': typeof OnerilerRoute
   '/rastgele': typeof RastgeleRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/oneriler': typeof OnerilerRoute
   '/rastgele': typeof RastgeleRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
@@ -232,6 +240,7 @@ export interface FileRoutesById {
   '/gizlilik-politikasi': typeof GizlilikPolitikasiRoute
   '/hakkimizda': typeof HakkimizdaRoute
   '/iletisim': typeof IletisimRoute
+  '/oneriler': typeof OnerilerRoute
   '/rastgele': typeof RastgeleRoute
   '/rss.xml': typeof RssDotxmlRoute
   '/sartlar-ve-kosullar': typeof SartlarVeKosullarRoute
@@ -262,6 +271,7 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/oneriler'
     | '/rastgele'
     | '/rss.xml'
     | '/sartlar-ve-kosullar'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/oneriler'
     | '/rastgele'
     | '/rss.xml'
     | '/sartlar-ve-kosullar'
@@ -318,6 +329,7 @@ export interface FileRouteTypes {
     | '/gizlilik-politikasi'
     | '/hakkimizda'
     | '/iletisim'
+    | '/oneriler'
     | '/rastgele'
     | '/rss.xml'
     | '/sartlar-ve-kosullar'
@@ -347,6 +359,7 @@ export interface RootRouteChildren {
   GizlilikPolitikasiRoute: typeof GizlilikPolitikasiRoute
   HakkimizdaRoute: typeof HakkimizdaRoute
   IletisimRoute: typeof IletisimRoute
+  OnerilerRoute: typeof OnerilerRoute
   RastgeleRoute: typeof RastgeleRoute
   RssDotxmlRoute: typeof RssDotxmlRoute
   SartlarVeKosullarRoute: typeof SartlarVeKosullarRoute
@@ -411,6 +424,13 @@ declare module '@tanstack/react-router' {
       path: '/iletisim'
       fullPath: '/iletisim'
       preLoaderRoute: typeof IletisimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oneriler': {
+      id: '/oneriler'
+      path: '/oneriler'
+      fullPath: '/oneriler'
+      preLoaderRoute: typeof OnerilerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rastgele': {
@@ -563,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   GizlilikPolitikasiRoute: GizlilikPolitikasiRoute,
   HakkimizdaRoute: HakkimizdaRoute,
   IletisimRoute: IletisimRoute,
+  OnerilerRoute: OnerilerRoute,
   RastgeleRoute: RastgeleRoute,
   RssDotxmlRoute: RssDotxmlRoute,
   SartlarVeKosullarRoute: SartlarVeKosullarRoute,
