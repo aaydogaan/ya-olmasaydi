@@ -35,10 +35,21 @@ function PrivacyPage() {
         <h2>Hangi bilgileri işliyoruz?</h2>
         <h3>Bize kendiniz gönderdikleriniz</h3>
         <p>
-          Sitedeki formlar (İletişim, Yazar Ol, Senin Hayatın Nasıl Değişirdi?) bilgilerinizi sunucumuza kaydetmez.
-          Gönder'e bastığınızda kendi e-posta uygulamanız, yazdıklarınız dolu hâlde açılır. E-postayı gönderirseniz adınız,
-          e-posta adresiniz ve mesajınız bize ulaşır. Bu bilgileri yalnızca size cevap vermek, başvurunuzu
-          değerlendirmek ve izin verdiğiniz durumda hikâyenizi yayımlamak için kullanırız.
+          İletişim, Yazar Ol ve Senin Hayatın Nasıl Değişirdi? formlarını gönderdiğinizde adınız, e-posta adresiniz ve
+          yazdıklarınız veritabanımıza kaydedilir. Bu bilgileri yalnızca size cevap vermek, başvurunuzu değerlendirmek ve
+          izin verdiğiniz durumda hikâyenizi yayımlamak için kullanırız.
+        </p>
+        <p>
+          Yazılara yorum bıraktığınızda adınız ve yorumunuz, onaylandıktan sonra sitede herkese açık görünür. E-posta
+          adresi vermek isteğe bağlıdır ve hiçbir zaman yayımlanmaz.
+        </p>
+        <p>
+          Bültene abone olursanız e-posta adresiniz yalnızca yeni yazıları duyurmak için kullanılır. Her e-postada
+          bulunan bağlantıyla ya da bize yazarak istediğiniz zaman listeden çıkabilirsiniz.
+        </p>
+        <p>
+          Spam'i önlemek için form gönderirken IP adresinizin kendisini değil, geri çevrilemeyen bir özetini saklarız.
+          Bize ilettiğiniz bilgilerin silinmesini istediğiniz zaman {SITE.email} adresine yazabilirsiniz.
         </p>
         <h3>Otomatik olarak işlenenler</h3>
         <p>
@@ -50,7 +61,8 @@ function PrivacyPage() {
         <h2>Çerezler</h2>
         <p>
           Site, ziyaretçileri takip eden ya da reklam amaçlı çerez kullanmaz. Yalnızca yönetim paneline giriş yapan site
-          yöneticileri için oturumu açık tutan zorunlu bir çerez vardır. Yazıların içine eklenmiş YouTube, Spotify veya
+          yöneticileri için oturumu açık tutan zorunlu bir çerez vardır. Gece modunu seçerseniz bu tercih yalnızca
+          kendi tarayıcınızda saklanır, bize gönderilmez. Yazıların içine eklenmiş YouTube, Spotify veya
           Mixcloud oynatıcıları, kendi hizmetlerinin kurallarına göre çerez kullanabilir.
         </p>
 

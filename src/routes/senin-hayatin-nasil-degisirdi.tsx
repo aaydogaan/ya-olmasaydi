@@ -3,8 +3,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { InfoNote } from "@/components/InfoNote";
 import { PageHeader } from "@/components/PageHeader";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { openMailto } from "@/lib/utils";
-import { SITE } from "@/data/site";
+import { FormNotice, Honeypot, useFormAction } from "@/components/forms/FormKit";
+import { submitFormAction } from "@/lib/interaction-actions";
 
 export const Route = createFileRoute("/senin-hayatin-nasil-degisirdi")({
   head: () => ({
@@ -22,16 +22,27 @@ export const Route = createFileRoute("/senin-hayatin-nasil-degisirdi")({
 });
 
 function StoryPage() {
+  const { status, message, send, sending } = useFormAction();
+
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "");
-    openMailto(SITE.email, `Hikâyem: ${get("first")} ${get("last")}`, {
-      "Ad Soyad": `${get("first")} ${get("last")}`,
-      "E-posta": get("email"),
-      "Bizi nereden duydu": get("source"),
-      "Hikâye": get("story"),
-    });
+    send(
+      (guard) =>
+        submitFormAction({
+          data: {
+            ...guard,
+            kind: "hikaye",
+            name: `${get("first")} ${get("last")}`.trim(),
+            email: get("email"),
+            body: get("story"),
+            extra: { "Bizi nereden duydu": get("source") },
+          },
+        }),
+      form,
+    );
   }
 
   return (
@@ -68,7 +79,8 @@ function StoryPage() {
           bölümünde yayımlıyoruz.
         </InfoNote>
 
-        <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-line bg-bg p-6 shadow-(--shadow-post) md:p-8">
+        <form onSubmit={submit} className="relative mt-8 space-y-5 rounded-2xl border border-line bg-bg p-6 shadow-(--shadow-post) md:p-8">
+          <Honeypot />
           <div className="grid gap-5 sm:grid-cols-2">
             <label className="block text-sm font-medium">
               Ad
@@ -102,16 +114,16 @@ function StoryPage() {
             <textarea
               name="story"
               required
+              minLength={30}
+              maxLength={20000}
               className="input-line mt-1.5 min-h-40 resize-y"
               placeholder="Ya ... olmasaydı, benim hayatım..."
             />
           </label>
-          <button type="submit" className="btn-black w-full sm:w-auto">
-            Hikâyemi gönder
+          <FormNotice status={status} message={message} />
+          <button type="submit" disabled={sending} className="btn-black w-full disabled:opacity-60 sm:w-auto">
+            {sending ? "Gönderiliyor..." : "Hikâyemi gönder"}
           </button>
-          <p className="text-xs text-muted">
-            Gönder'e bastığında e-posta uygulaman, yazdıkların hazır şekilde açılır. Göndermen yeterli.
-          </p>
         </form>
       </div>
     </SiteLayout>

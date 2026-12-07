@@ -2,8 +2,9 @@ import type { FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHeader } from "@/components/PageHeader";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { openMailto } from "@/lib/utils";
 import { SITE } from "@/data/site";
+import { FormNotice, Honeypot, useFormAction } from "@/components/forms/FormKit";
+import { submitFormAction } from "@/lib/interaction-actions";
 
 export const Route = createFileRoute("/iletisim")({
   head: () => ({
@@ -28,15 +29,20 @@ export const Route = createFileRoute("/iletisim")({
 });
 
 function ContactPage() {
+  const { status, message, send, sending } = useFormAction();
+
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "");
-    openMailto(SITE.email, get("subject") || "Ya Olmasaydı iletişim", {
-      "Ad": get("name"),
-      "E-posta": get("email"),
-      "Mesaj": get("message"),
-    });
+    send(
+      (guard) =>
+        submitFormAction({
+          data: { ...guard, kind: "iletisim", name: get("name"), email: get("email"), subject: get("subject"), body: get("message") },
+        }),
+      form,
+    );
   }
 
   return (
@@ -44,36 +50,38 @@ function ContactPage() {
       <PageHeader title="İletişim" />
       <div className="site-wrap max-w-xl py-12">
         <p className="mb-8 text-dim">
-          Soru, öneri veya “ya olmasaydı” konunuz mu var? Formu doldurun ya da doğrudan{" "}
+          Bir sorun, önerin ya da aklında bir "ya olmasaydı" konusu mu var? Formu doldurabilir ya da doğrudan{" "}
           <a className="text-accent" href={`mailto:${SITE.email}`}>
             {SITE.email}
           </a>{" "}
-          adresine yazın.
+          adresine yazabilirsin.
         </p>
-        <form onSubmit={submit} className="space-y-5">
-          <label className="block text-sm">
-            Adınız
-            <input name="name" required className="input-line" />
+        <form
+          onSubmit={submit}
+          className="relative space-y-5 rounded-2xl border border-line bg-bg p-6 shadow-(--shadow-post) md:p-8"
+        >
+          <Honeypot />
+          <label className="block text-sm font-medium">
+            Adın
+            <input name="name" required maxLength={100} autoComplete="name" className="input-line mt-1.5" />
           </label>
-          <label className="block text-sm">
-            E-posta adresiniz
-            <input name="email" type="email" required className="input-line" />
+          <label className="block text-sm font-medium">
+            E-posta adresin
+            <input name="email" type="email" required autoComplete="email" className="input-line mt-1.5" />
           </label>
-          <label className="block text-sm">
+          <label className="block text-sm font-medium">
             Konu
-            <input name="subject" required className="input-line" />
+            <input name="subject" required maxLength={200} className="input-line mt-1.5" />
           </label>
-          <label className="block text-sm">
-            İletiniz (tercihe bağlı)
-            <textarea name="message" className="input-line min-h-32 resize-y" />
+          <label className="block text-sm font-medium">
+            Mesajın
+            <textarea name="message" required minLength={5} maxLength={5000} className="input-line mt-1.5 min-h-32 resize-y" />
           </label>
-          <button type="submit" className="btn-black">
-            Gönder
+          <FormNotice status={status} message={message} />
+          <button type="submit" disabled={sending} className="btn-black disabled:opacity-60">
+            {sending ? "Gönderiliyor..." : "Gönder"}
           </button>
         </form>
-        <p className="mt-3 text-xs text-muted">
-          Gönder'e bastığınızda e-posta uygulamanız bilgileriniz hazır şekilde açılır; tek yapmanız gereken göndermek.
-        </p>
       </div>
     </SiteLayout>
   );

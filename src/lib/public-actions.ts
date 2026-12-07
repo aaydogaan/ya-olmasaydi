@@ -5,6 +5,7 @@ import { getCategory, type AuthorSlug, type CategorySlug } from "@/data/site";
 import { normalizeContentHtml, plainExcerpt } from "./content-html";
 import { getAllPublicPosts, getSiteLists, searchPublicPosts, type PublicPost } from "./public-posts";
 import type { CommentItem } from "./post-format";
+import { getApprovedComments } from "./comments-db";
 
 type RawComment = { slug?: string; author?: string; content?: string; date: string };
 
@@ -90,7 +91,8 @@ export const getPublicPostAction = createServerFn({ method: "GET" })
       post = { ...rest, content: normalizeContentHtml(POST_CONTENT[slug] ?? "") };
     }
 
-    const comments = await getPostComments(post.slug);
+    const [legacy, fresh] = await Promise.all([getPostComments(post.slug), getApprovedComments(post.slug)]);
+    const comments = [...fresh, ...legacy].sort((a, b) => b.at.localeCompare(a.at));
     return { post, comments, related: pickRelated(all, post.slug, post.category) };
   });
 

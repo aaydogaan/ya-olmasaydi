@@ -53,6 +53,13 @@ function TermsPage() {
           Yayımlanan bir yazının kaldırılmasını istediğinizde {SITE.email} adresine yazmanız yeterli.
         </p>
 
+        <h2>Yorumlar</h2>
+        <p>
+          Yorumlar yayımlanmadan önce okunur. Aşağıdaki kurallara uymayan, reklam ya da bağlantı yığını içeren yorumları
+          yayımlamayabilir veya sonradan kaldırabiliriz. Yorumunuzun silinmesini istediğinizde {SITE.email} adresine
+          yazabilirsiniz.
+        </p>
+
         <h2>Kullanım kuralları</h2>
         <p>Siteyi kullanırken şunlardan kaçınmanızı bekliyoruz:</p>
         <ul>

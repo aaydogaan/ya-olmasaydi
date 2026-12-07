@@ -110,7 +110,7 @@ export function HeroCarousel() {
   const active = ((index % total) + total) % total;
 
   const navBtn =
-    "absolute top-1/2 z-30 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-black/5 bg-white/95 text-fg shadow-lg backdrop-blur-sm transition hover:scale-105 active:scale-95 md:flex";
+    "absolute top-1/2 z-30 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-bg/95 text-fg shadow-lg backdrop-blur-sm transition hover:scale-105 active:scale-95 md:flex";
 
   return (
     <section
@@ -167,7 +167,7 @@ export function HeroCarousel() {
                     priority={i < CLONES}
                     className="transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
-                  <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/25 to-transparent p-4 text-inverse md:p-6">
+                  <div className="absolute inset-0 z-10 flex flex-col justify-end bg-gradient-to-t from-black/85 via-black/25 to-transparent p-4 text-white md:p-6">
                     <span className="cat-pill mb-2 w-fit" data-cat={slide.category}>
                       {cat?.name}
                     </span>
@@ -205,7 +205,7 @@ export function HeroCarousel() {
               key={s.slug}
               className={cn(
                 "h-1.5 rounded-full transition-all duration-300",
-                i === active ? "w-5 bg-ink" : "w-1.5 bg-neutral-300",
+                i === active ? "w-5 bg-ink" : "w-1.5 bg-muted/50",
               )}
             />
           ))}

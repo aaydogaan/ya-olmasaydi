@@ -3,8 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { InfoNote } from "@/components/InfoNote";
 import { PageHeader } from "@/components/PageHeader";
 import { SiteLayout } from "@/components/layout/SiteLayout";
-import { openMailto } from "@/lib/utils";
 import { SITE } from "@/data/site";
+import { FormNotice, Honeypot, useFormAction } from "@/components/forms/FormKit";
+import { submitFormAction } from "@/lib/interaction-actions";
 
 export const Route = createFileRoute("/yazar-ol")({
   head: () => ({
@@ -22,16 +23,20 @@ export const Route = createFileRoute("/yazar-ol")({
 });
 
 function WriterPage() {
+  const { status, message, send, sending } = useFormAction();
+
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const f = new FormData(form);
     const get = (k: string) => String(f.get(k) ?? "");
-    openMailto(SITE.email, `Yazar başvurusu: ${get("name")}`, {
-      "Ad Soyad": get("name"),
-      "E-posta": get("email"),
-      "Konu önerisi": get("topic"),
-      "Örnek paragraf": get("sample"),
-    });
+    send(
+      (guard) =>
+        submitFormAction({
+          data: { ...guard, kind: "yazar", name: get("name"), email: get("email"), subject: get("topic"), body: get("sample") },
+        }),
+      form,
+    );
   }
 
   return (
@@ -66,16 +71,16 @@ function WriterPage() {
           ))}
         </ol>
 
-        <InfoNote title="Başvurular şimdilik e-postayla" className="mt-10">
-          Formu gönderdiğinde e-posta uygulaman, bilgilerin dolu hâlde açılır; gönder tuşuna basman yeterli. İstersen
-          doğrudan{" "}
+        <InfoNote title="Formla uğraşmak istemezsen" className="mt-10">
+          Başvurunu doğrudan{" "}
           <a href={`mailto:${SITE.email}`} className="font-medium text-brand hover:underline">
             {SITE.email}
           </a>{" "}
-          adresine de yazabilirsin.
+          adresine de gönderebilirsin.
         </InfoNote>
 
-        <form onSubmit={submit} className="mt-8 space-y-5 rounded-2xl border border-line bg-bg p-6 shadow-(--shadow-post) md:p-8">
+        <form onSubmit={submit} className="relative mt-8 space-y-5 rounded-2xl border border-line bg-bg p-6 shadow-(--shadow-post) md:p-8">
+          <Honeypot />
           <label className="block text-sm font-medium">
             Ad soyad
             <input name="name" required autoComplete="name" className="input-line mt-1.5" placeholder="Adın ve soyadın" />
@@ -93,19 +98,22 @@ function WriterPage() {
           </label>
           <label className="block text-sm font-medium">
             Konu önerin
-            <input name="topic" required className="input-line mt-1.5" placeholder="Örn: Ya kahve olmasaydı?" />
+            <input name="topic" required maxLength={200} className="input-line mt-1.5" placeholder="Örn: Ya kahve olmasaydı?" />
           </label>
           <label className="block text-sm font-medium">
             Kısa bir örnek paragraf
             <textarea
               name="sample"
               required
+              minLength={30}
+              maxLength={20000}
               className="input-line mt-1.5 min-h-36 resize-y"
               placeholder="Bu konuyu nasıl anlatacağını birkaç cümleyle göster..."
             />
           </label>
-          <button type="submit" className="btn-black w-full sm:w-auto">
-            Başvuruyu gönder
+          <FormNotice status={status} message={message} />
+          <button type="submit" disabled={sending} className="btn-black w-full disabled:opacity-60 sm:w-auto">
+            {sending ? "Gönderiliyor..." : "Başvuruyu gönder"}
           </button>
         </form>
       </div>

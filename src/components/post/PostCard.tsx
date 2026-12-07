@@ -21,7 +21,7 @@ export function PostCard({ post }: { post: Post }) {
       <Link
         to="/$slug"
         params={{ slug: post.slug }}
-        className="relative block aspect-16/9 overflow-hidden rounded-[12px] border-[3px] border-white shadow-xs bg-neutral-900 group"
+        className="relative block aspect-16/9 overflow-hidden rounded-[12px] border-[3px] border-bg shadow-xs bg-neutral-900 group"
       >
         <Cover
           category={post.category}

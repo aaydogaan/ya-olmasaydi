@@ -169,7 +169,7 @@ function PostPage() {
           />
           {/* Metin her görselde okunabilsin diye alttan koyulaşan katman */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/10" aria-hidden="true" />
-          <div className="relative z-10 mx-auto flex min-h-[24rem] max-w-3xl flex-col justify-end px-5 py-10 text-inverse md:min-h-[30rem] md:py-14">
+          <div className="relative z-10 mx-auto flex min-h-[24rem] max-w-3xl flex-col justify-end px-5 py-10 text-white md:min-h-[30rem] md:py-14">
             <nav aria-label="Sayfa yolu" className="mb-4 flex items-center gap-1.5 text-xs text-white/80">
               <Link to="/" className="transition-colors hover:text-white">
                 Anasayfa
@@ -287,7 +287,7 @@ function PostPage() {
               </section>
             ) : null}
 
-            <CommentBox comments={comments} />
+            <CommentBox slug={post.slug} comments={comments} />
           </div>
 
           {/* Sağ sütun */}

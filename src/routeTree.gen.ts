@@ -22,9 +22,13 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as YaPodcastRouteImport } from './routes/ya-podcast'
 import { Route as YazarOlRouteImport } from './routes/yazar-ol'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as AdminBultenRouteImport } from './routes/admin/bulten'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
+import { Route as AdminMesajlarRouteImport } from './routes/admin/mesajlar'
 import { Route as AdminYeniYaziRouteImport } from './routes/admin/yeni-yazi'
+import { Route as AdminYorumlarRouteImport } from './routes/admin/yorumlar'
 import { Route as AuthorSlugRouteImport } from './routes/author/$slug'
+import { Route as BultenAyrilRouteImport } from './routes/bulten.ayril'
 import { Route as KategoriSlugRouteImport } from './routes/kategori/$slug'
 import { Route as PagePageRouteImport } from './routes/page/$page'
 import { Route as AdminDuzenleIdRouteImport } from './routes/admin/duzenle/$id'
@@ -95,9 +99,19 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminBultenRoute = AdminBultenRouteImport.update({
+  id: '/admin/bulten',
+  path: '/admin/bulten',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/admin/login',
   path: '/admin/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminMesajlarRoute = AdminMesajlarRouteImport.update({
+  id: '/admin/mesajlar',
+  path: '/admin/mesajlar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminYeniYaziRoute = AdminYeniYaziRouteImport.update({
@@ -105,9 +119,19 @@ const AdminYeniYaziRoute = AdminYeniYaziRouteImport.update({
   path: '/admin/yeni-yazi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminYorumlarRoute = AdminYorumlarRouteImport.update({
+  id: '/admin/yorumlar',
+  path: '/admin/yorumlar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthorSlugRoute = AuthorSlugRouteImport.update({
   id: '/author/$slug',
   path: '/author/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BultenAyrilRoute = BultenAyrilRouteImport.update({
+  id: '/bulten/ayril',
+  path: '/bulten/ayril',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KategoriSlugRoute = KategoriSlugRouteImport.update({
@@ -139,9 +163,13 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ya-podcast': typeof YaPodcastRoute
   '/yazar-ol': typeof YazarOlRoute
+  '/admin/bulten': typeof AdminBultenRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mesajlar': typeof AdminMesajlarRoute
   '/admin/yeni-yazi': typeof AdminYeniYaziRoute
+  '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
+  '/bulten/ayril': typeof BultenAyrilRoute
   '/kategori/$slug': typeof KategoriSlugRoute
   '/page/$page': typeof PagePageRoute
   '/admin/': typeof AdminIndexRoute
@@ -160,9 +188,13 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ya-podcast': typeof YaPodcastRoute
   '/yazar-ol': typeof YazarOlRoute
+  '/admin/bulten': typeof AdminBultenRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mesajlar': typeof AdminMesajlarRoute
   '/admin/yeni-yazi': typeof AdminYeniYaziRoute
+  '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
+  '/bulten/ayril': typeof BultenAyrilRoute
   '/kategori/$slug': typeof KategoriSlugRoute
   '/page/$page': typeof PagePageRoute
   '/admin': typeof AdminIndexRoute
@@ -182,9 +214,13 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/ya-podcast': typeof YaPodcastRoute
   '/yazar-ol': typeof YazarOlRoute
+  '/admin/bulten': typeof AdminBultenRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mesajlar': typeof AdminMesajlarRoute
   '/admin/yeni-yazi': typeof AdminYeniYaziRoute
+  '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
+  '/bulten/ayril': typeof BultenAyrilRoute
   '/kategori/$slug': typeof KategoriSlugRoute
   '/page/$page': typeof PagePageRoute
   '/admin/': typeof AdminIndexRoute
@@ -205,9 +241,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/ya-podcast'
     | '/yazar-ol'
+    | '/admin/bulten'
     | '/admin/login'
+    | '/admin/mesajlar'
     | '/admin/yeni-yazi'
+    | '/admin/yorumlar'
     | '/author/$slug'
+    | '/bulten/ayril'
     | '/kategori/$slug'
     | '/page/$page'
     | '/admin/'
@@ -226,9 +266,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/ya-podcast'
     | '/yazar-ol'
+    | '/admin/bulten'
     | '/admin/login'
+    | '/admin/mesajlar'
     | '/admin/yeni-yazi'
+    | '/admin/yorumlar'
     | '/author/$slug'
+    | '/bulten/ayril'
     | '/kategori/$slug'
     | '/page/$page'
     | '/admin'
@@ -247,9 +291,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/ya-podcast'
     | '/yazar-ol'
+    | '/admin/bulten'
     | '/admin/login'
+    | '/admin/mesajlar'
     | '/admin/yeni-yazi'
+    | '/admin/yorumlar'
     | '/author/$slug'
+    | '/bulten/ayril'
     | '/kategori/$slug'
     | '/page/$page'
     | '/admin/'
@@ -269,9 +317,13 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   YaPodcastRoute: typeof YaPodcastRoute
   YazarOlRoute: typeof YazarOlRoute
+  AdminBultenRoute: typeof AdminBultenRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminMesajlarRoute: typeof AdminMesajlarRoute
   AdminYeniYaziRoute: typeof AdminYeniYaziRoute
+  AdminYorumlarRoute: typeof AdminYorumlarRoute
   AuthorSlugRoute: typeof AuthorSlugRoute
+  BultenAyrilRoute: typeof BultenAyrilRoute
   KategoriSlugRoute: typeof KategoriSlugRoute
   PagePageRoute: typeof PagePageRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -371,11 +423,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/bulten': {
+      id: '/admin/bulten'
+      path: '/admin/bulten'
+      fullPath: '/admin/bulten'
+      preLoaderRoute: typeof AdminBultenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/admin/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/mesajlar': {
+      id: '/admin/mesajlar'
+      path: '/admin/mesajlar'
+      fullPath: '/admin/mesajlar'
+      preLoaderRoute: typeof AdminMesajlarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/yeni-yazi': {
@@ -385,11 +451,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminYeniYaziRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/yorumlar': {
+      id: '/admin/yorumlar'
+      path: '/admin/yorumlar'
+      fullPath: '/admin/yorumlar'
+      preLoaderRoute: typeof AdminYorumlarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/author/$slug': {
       id: '/author/$slug'
       path: '/author/$slug'
       fullPath: '/author/$slug'
       preLoaderRoute: typeof AuthorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bulten/ayril': {
+      id: '/bulten/ayril'
+      path: '/bulten/ayril'
+      fullPath: '/bulten/ayril'
+      preLoaderRoute: typeof BultenAyrilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kategori/$slug': {
@@ -429,9 +509,13 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   YaPodcastRoute: YaPodcastRoute,
   YazarOlRoute: YazarOlRoute,
+  AdminBultenRoute: AdminBultenRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminMesajlarRoute: AdminMesajlarRoute,
   AdminYeniYaziRoute: AdminYeniYaziRoute,
+  AdminYorumlarRoute: AdminYorumlarRoute,
   AuthorSlugRoute: AuthorSlugRoute,
+  BultenAyrilRoute: BultenAyrilRoute,
   KategoriSlugRoute: KategoriSlugRoute,
   PagePageRoute: PagePageRoute,
   AdminIndexRoute: AdminIndexRoute,

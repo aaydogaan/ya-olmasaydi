@@ -17,16 +17,10 @@ import {
   getAdminAuthors,
 } from "./admin-db";
 import { optimizeAndUploadImage } from "./r2-uploader";
+import { assertAdminSession } from "./admin-session";
 import { invalidatePublicPosts } from "./public-posts";
 import { normalizeContentHtml, plainExcerpt } from "./content-html";
 
-function assertAdminSession() {
-  const token = getCookie(ADMIN_COOKIE_NAME);
-  const isValid = verifyAdminSessionToken(token);
-  if (!isValid) {
-    throw new Error("UNAUTHORIZED: Oturumunuz kapalı veya süresi dolmuş. Lütfen tekrar giriş yapın.");
-  }
-}
 
 /**
  * Yönetici Girişi

@@ -154,7 +154,7 @@ export const AUTHORS: Record<
     name: "Recep Aydoğan",
     initials: "RA",
     role: "Kurucu & Yazar",
-    bio: "Ya Olmasaydı kurucusu. Tasarım, içerik, SEO ve teknik altyapı.",
+    bio: "Ya Olmasaydı'nın kurucularından. Tasarım, içerik, SEO ve teknik altyapı.",
     avatar: "/images/Recep-rastgel.webp",
     sameAs: ["https://www.instagram.com/recepaydogaann/"],
   },

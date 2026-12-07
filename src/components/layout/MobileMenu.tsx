@@ -54,7 +54,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
     <div className="fixed inset-0 z-50 flex" role="dialog" aria-modal="true" aria-label="Menü">
       <button
         type="button"
-        className="anim-fade-in absolute inset-0 bg-ink/45 backdrop-blur-[2px]"
+        className="anim-fade-in absolute inset-0 bg-black/45 backdrop-blur-[2px]"
         aria-label="Menüyü kapat"
         onClick={onClose}
       />
@@ -91,7 +91,7 @@ export function MobileMenu({ open, onClose }: { open: boolean; onClose: () => vo
             />
             <button
               type="submit"
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-inverse"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand text-white"
               aria-label="Ara"
             >
               <IconArrow className="size-3.5" />

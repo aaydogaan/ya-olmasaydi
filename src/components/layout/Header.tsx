@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Logo";
 import {
   IconMenu,
@@ -27,14 +28,17 @@ export function Header({
           <IconMenu className="size-6" />
         </button>
         <Logo width={110} />
-        <button
-          type="button"
-          className="flex size-11 items-center justify-center cursor-pointer text-fg"
-          onClick={onSearch}
-          aria-label="Ara"
-        >
-          <IconSearch className="size-5" />
-        </button>
+        <div className="flex items-center">
+          <ThemeToggle className="flex size-11 items-center justify-center text-[1.15rem] text-fg" />
+          <button
+            type="button"
+            className="-mr-2 flex size-11 items-center justify-center cursor-pointer text-fg"
+            onClick={onSearch}
+            aria-label="Ara"
+          >
+            <IconSearch className="size-5" />
+          </button>
+        </div>
       </div>
 
       {/* Desktop Topbar */}
@@ -91,6 +95,7 @@ export function Header({
           </nav>
 
           <div className="flex items-center gap-3 shrink-0">
+            <ThemeToggle className="flex size-9 items-center justify-center rounded-full border border-line text-[1rem] text-dim shadow-2xs transition-all hover:border-fg hover:text-fg" />
             <button
               type="button"
               onClick={onSearch}
@@ -102,7 +107,7 @@ export function Header({
             </button>
             <Link
               to="/yazar-ol"
-              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-display text-[0.75rem] font-semibold tracking-wide whitespace-nowrap text-inverse hover:bg-neutral-800 transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 font-display text-[0.75rem] font-semibold tracking-wide whitespace-nowrap text-inverse hover:opacity-85 transition shadow-xs"
             >
               <IconUser className="size-3.5" />
               <span className="sr-only xl:not-sr-only">Yazar Ol</span>

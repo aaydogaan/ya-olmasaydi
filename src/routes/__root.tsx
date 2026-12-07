@@ -1,3 +1,4 @@
+import { THEME_BOOT_SCRIPT } from "@/components/ThemeToggle";
 import {
   createRootRoute,
   HeadContent,
@@ -89,6 +90,7 @@ export const Route = createRootRoute({
       },
     ],
     scripts: [
+      { children: THEME_BOOT_SCRIPT },
       {
         type: "application/ld+json",
         children: JSON.stringify({

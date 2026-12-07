@@ -31,6 +31,9 @@ const AWARDS = [
   },
 ];
 
+/** Kurucu ortak; sitede yazar sayfası olmadığı için ayrı tutuluyor. */
+const CO_FOUNDER = { name: "Muhammed Furkan Yağız", initials: "MY", role: "Kurucu ortak" };
+
 const PERSONAL_INSTAGRAM: Record<string, string> = {
   recep: "https://www.instagram.com/recepaydogaann/",
   selman: "https://www.instagram.com/_selmanaydgn/",
@@ -64,11 +67,14 @@ export const Route = createFileRoute("/hakkimizda")({
             "@type": "Organization",
             name: "Ya Olmasaydı",
             foundingDate: "2024-03-03",
-            founder: Object.values(AUTHORS).map((a) => ({
-              "@type": "Person",
-              name: a.name,
-              url: `https://yaolmasaydi.com/author/${a.slug}`,
-            })),
+            founder: [
+              ...Object.values(AUTHORS).map((a) => ({
+                "@type": "Person",
+                name: a.name,
+                url: `https://yaolmasaydi.com/author/${a.slug}`,
+              })),
+              { "@type": "Person", name: CO_FOUNDER.name },
+            ],
             award: AWARDS.map((a) => `${a.title} (${a.result})`),
           },
         }),
@@ -97,7 +103,7 @@ function AboutPage() {
           bunun dünyayı nasıl değiştireceğini yazıyoruz.
         </p>
         <p className="mt-5 leading-relaxed text-dim">
-          Ya Olmasaydı'yı 3 Mart 2024'te Recep Aydoğan ve Selman Aydoğan kurdu. Her yazı gerçek bir bilgiyle başlıyor:
+          Ya Olmasaydı'yı 3 Mart 2024'te Recep Aydoğan, Selman Aydoğan ve Muhammed Furkan Yağız kurdu. Her yazı gerçek bir bilgiyle başlıyor:
           bir şeyin ne işe yaradığını, nereden geldiğini anlatıyoruz. Sonra o şeyi ortadan kaldırıp neler olabileceğini
           düşünüyoruz. Amacımız hem eğlendirmek hem de okurken "bunu hiç düşünmemiştim" dedirtmek.
         </p>
@@ -161,6 +167,23 @@ function AboutPage() {
               </div>
             </div>
           ))}
+          <div className="rounded-2xl border border-line p-5">
+            <div className="flex items-center gap-4">
+              <span
+                aria-hidden="true"
+                className="inline-flex size-[60px] shrink-0 items-center justify-center rounded-full bg-fg font-display text-lg font-semibold text-inverse"
+              >
+                {CO_FOUNDER.initials}
+              </span>
+              <div>
+                <p className="font-display text-base font-semibold text-fg">{CO_FOUNDER.name}</p>
+                <p className="text-xs font-medium text-muted">{CO_FOUNDER.role}</p>
+              </div>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-dim">
+              Ya Olmasaydı'yı Recep ve Selman'la birlikte kurdu.
+            </p>
+          </div>
         </div>
 
         <h2 className="mt-14 mb-3 font-display text-2xl font-semibold">Neler yazıyoruz?</h2>
@@ -176,14 +199,14 @@ function AboutPage() {
           ))}
         </div>
 
-        <div className="mt-14 rounded-2xl bg-ink p-7 text-inverse md:p-9">
+        <div className="mt-14 rounded-2xl bg-neutral-950 p-7 text-white md:p-9 dark:border dark:border-line">
           <h2 className="font-display text-2xl font-semibold">Bize ulaş</h2>
           <p className="mt-2 max-w-lg text-sm leading-relaxed text-white/75">
             Bir konu önerin, iş birliği fikrin ya da sadece söylemek istediğin bir şey varsa yaz. Yazı ekibine katılmak
             istersen başvuru sayfamız açık.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <a href={`mailto:${SITE.email}`} className="btn-black bg-white text-fg hover:bg-white/90">
+            <a href={`mailto:${SITE.email}`} className="btn-black bg-white text-neutral-950 hover:bg-white/90">
               {SITE.email}
             </a>
             <Link
@@ -193,7 +216,7 @@ function AboutPage() {
               Yazar ol
             </Link>
           </div>
-          <SocialLinks className="mt-6 [&_.social-icon]:border-white/20 [&_.social-icon]:bg-transparent [&_.social-icon]:text-inverse [&_.social-icon:hover]:bg-white [&_.social-icon:hover]:text-fg" />
+          <SocialLinks className="mt-6 [&_.social-icon]:border-white/20 [&_.social-icon]:bg-transparent [&_.social-icon]:text-white [&_.social-icon:hover]:bg-white [&_.social-icon:hover]:text-neutral-950" />
         </div>
       </div>
     </SiteLayout>

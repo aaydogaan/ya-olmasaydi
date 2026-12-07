@@ -32,7 +32,7 @@ export function MiniPost({
           <span className="cover-art block size-full" data-cat={post.category} />
         )}
         {rank ? (
-          <span className="absolute top-1 left-1 flex size-5 items-center justify-center rounded-full bg-white text-[0.65rem] font-bold text-fg shadow-sm">
+          <span className="absolute top-1 left-1 flex size-5 items-center justify-center rounded-full bg-bg text-[0.65rem] font-bold text-fg shadow-sm">
             {rank}
           </span>
         ) : null}

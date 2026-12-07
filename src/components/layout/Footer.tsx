@@ -4,6 +4,7 @@ import { IconMail, IconUp } from "@/components/icons";
 import { Logo } from "@/components/Logo";
 import { SocialLinks } from "@/components/SocialLinks";
 import { MiniPost } from "@/components/post/MiniPost";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { CATEGORIES, LEGAL_LINKS, SITE } from "@/data/site";
 import { useSiteLists } from "@/lib/use-site-lists";
 
@@ -15,7 +16,10 @@ export function Footer() {
 
   return (
     <footer className="mt-12 border-t border-line bg-paper text-fg">
-      <div className="site-wrap grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_0.8fr] lg:gap-12">
+      <div className="site-wrap pt-12">
+        <NewsletterForm />
+      </div>
+      <div className="site-wrap grid gap-10 pt-12 pb-14 md:grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_0.8fr] lg:gap-12">
         {/* Marka */}
         <div>
           <Logo width={150} className="mb-4" />
@@ -130,7 +134,7 @@ function BackToTop() {
       type="button"
       aria-label="Sayfanın başına dön"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-      className={`fixed right-5 bottom-5 z-30 flex size-11 items-center justify-center rounded-full bg-ink text-inverse shadow-lg transition-all duration-300 hover:bg-neutral-800 ${
+      className={`fixed right-5 bottom-5 z-30 flex size-11 items-center justify-center rounded-full bg-ink text-inverse shadow-lg transition-all duration-300 hover:opacity-85 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >

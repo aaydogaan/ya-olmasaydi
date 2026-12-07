@@ -31,7 +31,7 @@ export function SidebarSearch() {
         />
         <button
           type="submit"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-inverse transition-opacity hover:opacity-90"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-white transition-opacity hover:opacity-90"
           aria-label="Ara"
         >
           <IconArrow className="size-4" />

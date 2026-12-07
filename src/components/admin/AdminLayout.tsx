@@ -1,14 +1,17 @@
 import type { ReactNode } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { ExternalLink, FileText, LogOut, PenLine } from "lucide-react";
+import { ExternalLink, FileText, Inbox, LogOut, Mail, MessageSquare, PenLine } from "lucide-react";
 import { adminLogoutAction } from "@/lib/admin-actions";
 import { cn } from "@/lib/utils";
 
-type Tab = "posts" | "new-post" | "edit";
+type Tab = "posts" | "new-post" | "edit" | "comments" | "messages" | "newsletter";
 
 const NAV: { tab: Tab; to: string; label: string; icon: typeof FileText }[] = [
   { tab: "posts", to: "/admin", label: "Yazılar", icon: FileText },
   { tab: "new-post", to: "/admin/yeni-yazi", label: "Yeni yazı", icon: PenLine },
+  { tab: "comments", to: "/admin/yorumlar", label: "Yorumlar", icon: MessageSquare },
+  { tab: "messages", to: "/admin/mesajlar", label: "Mesajlar", icon: Inbox },
+  { tab: "newsletter", to: "/admin/bulten", label: "Bülten", icon: Mail },
 ];
 
 export function AdminLayout({
@@ -26,7 +29,7 @@ export function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-stone-100/70 font-sans text-stone-900 antialiased">
+    <div className="min-h-screen bg-[#f6f5f4] font-sans text-stone-900 antialiased" style={{ colorScheme: "light" }}>
       {/* Sol menü (masaüstü) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-stone-200 bg-white lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-stone-100 px-5">
@@ -76,13 +79,13 @@ export function AdminLayout({
       {/* Üst çubuk (mobil/tablet) */}
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200 bg-white/95 px-4 backdrop-blur lg:hidden">
         <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-6 w-auto" />
-        <nav className="flex items-center gap-1">
+        <nav className="-mr-2 flex items-center gap-1 overflow-x-auto pl-3">
           {NAV.map(({ tab, to, label }) => (
             <Link
               key={tab}
               to={to as never}
               className={cn(
-                "rounded-md px-2.5 py-1.5 text-sm",
+                "shrink-0 rounded-md px-2.5 py-1.5 text-sm",
                 activeTab === tab ? "bg-stone-100 font-semibold" : "text-stone-500",
               )}
             >
