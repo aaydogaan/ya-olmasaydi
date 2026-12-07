@@ -428,6 +428,143 @@ html.dark {
     border: 0;
   }
 
+  /* --- Yazı içi bloklar (Ya Olmasaydı tarzı) ---------------------------------
+     Editörde HTML görünümünden eklenir:
+     <div class="yo-kutu yo-kisaca"><p class="yo-etiket">Kısaca</p><p>…</p></div>
+     Türler: yo-kisaca, yo-gercek, yo-biliyor, yo-sahne */
+  .prose-yo .yo-kutu {
+    margin: 2rem 0;
+    padding: 1.15rem 1.35rem;
+    border-radius: 16px;
+    border: 1px solid var(--color-line);
+    background: var(--color-paper);
+  }
+  .prose-yo .yo-kutu > :first-child {
+    margin-top: 0;
+  }
+  .prose-yo .yo-kutu > :last-child {
+    margin-bottom: 0;
+  }
+  .prose-yo .yo-kutu p {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .prose-yo .yo-etiket {
+    margin: 0 0 0.4rem;
+    font-size: 0.72rem !important;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+  .prose-yo .yo-kisaca {
+    border-color: color-mix(in srgb, var(--color-brand) 35%, transparent);
+    background: color-mix(in srgb, var(--color-brand) 7%, var(--color-bg));
+  }
+  .prose-yo .yo-kisaca p:not(.yo-etiket) {
+    font-size: 1.06rem;
+    font-weight: 500;
+    color: var(--color-fg);
+  }
+  .prose-yo .yo-gercek {
+    border-left: 4px solid #2563eb;
+  }
+  .prose-yo .yo-gercek .yo-etiket {
+    color: #2563eb;
+  }
+  .prose-yo .yo-biliyor {
+    background: color-mix(in srgb, #f59e0b 10%, var(--color-bg));
+    border-color: color-mix(in srgb, #f59e0b 35%, transparent);
+  }
+  .prose-yo .yo-biliyor .yo-etiket {
+    color: #b45309;
+  }
+  .dark .prose-yo .yo-biliyor .yo-etiket {
+    color: #fbbf24;
+  }
+  .dark .prose-yo .yo-gercek {
+    border-left-color: #60a5fa;
+  }
+  .dark .prose-yo .yo-gercek .yo-etiket {
+    color: #60a5fa;
+  }
+  /* Kurgu sahnesi: hikâye anlatılan kısım, gerçek bilgiden ayrı dursun */
+  .prose-yo .yo-sahne {
+    border: 0;
+    border-left: 3px dashed var(--color-brand);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.25rem 0 0.25rem 1.25rem;
+  }
+  .prose-yo .yo-sahne p {
+    font-size: 1.08rem;
+    font-style: italic;
+    color: var(--color-fg);
+  }
+
+  /* Zaman çizelgesi: <ol class="yo-zaman"><li><strong>1. gün</strong> …</li></ol> */
+  .prose-yo ol.yo-zaman {
+    list-style: none;
+    margin: 2rem 0;
+    padding: 0 0 0 1.75rem;
+    border-left: 2px solid var(--color-line);
+  }
+  .prose-yo ol.yo-zaman li {
+    position: relative;
+    margin-bottom: 1.25rem;
+  }
+  .prose-yo ol.yo-zaman li::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.75rem - 7px);
+    top: 0.45em;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--color-brand);
+    box-shadow: 0 0 0 4px var(--color-bg);
+  }
+  .prose-yo ol.yo-zaman li > strong:first-child {
+    display: block;
+    font-family: var(--font-display);
+    color: var(--color-brand);
+  }
+
+  /* Tablolar (karşılaştırma) */
+  .prose-yo .yo-tablo {
+    margin: 2rem 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+  }
+  .prose-yo table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  .prose-yo th,
+  .prose-yo td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-prose);
+    line-height: 1.55;
+  }
+  .prose-yo thead th {
+    background: var(--color-paper);
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-fg);
+  }
+  .prose-yo tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .prose-yo td:first-child {
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+
   /* Admin editörü: sitedeki yazı stillerini (.prose-yo) kullanır;
      sadece boş editörde yer tutucu metni gösterir */
   .admin-editor:empty::before {
