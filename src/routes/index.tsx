@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
       },
       { property: "og:url", content: "https://yaolmasaydi.com/" },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://yaolmasaydi.com/og.jpg" },
+      { property: "og:image", content: "https://yaolmasaydi.com/og-logo.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Ya Olmasaydı - Dünyanın En İlginç Alternatif Senaryoları" },
       {
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/")({
         content:
           "Elektrik, Ay ya da internet olmasaydı ne olurdu? Bilim, tarih, doğa ve kültür üzerine düşündüren “ya olmasaydı” senaryoları Ya Olmasaydı'da.",
       },
-      { name: "twitter:image", content: "https://yaolmasaydi.com/og.jpg" },
+      { name: "twitter:image", content: "https://yaolmasaydi.com/og-logo.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://yaolmasaydi.com/" }],
   }),

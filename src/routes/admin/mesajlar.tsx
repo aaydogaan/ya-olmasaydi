@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Mail, MailOpen, Reply, Trash2 } from "lucide-react";
-import { AdminLayout, AdminPageHeader, btnSecondary } from "@/components/admin/AdminLayout";
+import { AdminLayout, AdminPageHeader, invalidateAdminOverview, btnSecondary } from "@/components/admin/AdminLayout";
 import { adminCheckSessionAction } from "@/lib/admin-actions";
 import {
   adminGetSubmissionsAction,
@@ -48,6 +48,7 @@ function MessagesPage() {
     setError(null);
     try {
       await adminUpdateSubmissionAction({ data: { id: item.id, action } });
+      invalidateAdminOverview();
       setItems((prev) =>
         action === "delete"
           ? prev.filter((p) => p.id !== item.id)

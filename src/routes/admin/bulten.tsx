@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Copy, Download, Trash2 } from "lucide-react";
-import { AdminLayout, AdminPageHeader, btnPrimary, btnSecondary } from "@/components/admin/AdminLayout";
+import { AdminLayout, AdminPageHeader, invalidateAdminOverview, btnPrimary, btnSecondary } from "@/components/admin/AdminLayout";
 import { adminCheckSessionAction } from "@/lib/admin-actions";
 import {
   adminDeleteSubscriberAction,
@@ -52,6 +52,7 @@ function NewsletterPage() {
   async function remove(item: AdminSubscriber) {
     if (!window.confirm(`${item.email} listeden kalıcı olarak silinsin mi?`)) return;
     await adminDeleteSubscriberAction({ data: item.id });
+    invalidateAdminOverview();
     setItems((prev) => prev.filter((p) => p.id !== item.id));
   }
 

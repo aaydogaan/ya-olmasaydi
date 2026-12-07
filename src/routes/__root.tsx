@@ -40,7 +40,7 @@ export const Route = createRootRoute({
         content:
           "Hazır olun, dünyanın en ilginç hikayeleri sizlerle! Ya Olmasaydı serisinde sıra dışı konuları keşfedin.",
       },
-      { property: "og:image", content: "https://yaolmasaydi.com/og.jpg" },
+      { property: "og:image", content: "https://yaolmasaydi.com/og-logo.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@yaolmasaydicom" },
     ],

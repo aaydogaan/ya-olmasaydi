@@ -1,18 +1,56 @@
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useRouter } from "@tanstack/react-router";
-import { ExternalLink, FileText, Inbox, LogOut, Mail, MessageSquare, PenLine } from "lucide-react";
+import { ExternalLink, FileText, Inbox, Lightbulb, LogOut, Mail, MessageSquare, PenLine } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { adminLogoutAction } from "@/lib/admin-actions";
+import { adminGetOverviewAction, type AdminOverview } from "@/lib/interaction-actions";
 import { cn } from "@/lib/utils";
 
-type Tab = "posts" | "new-post" | "edit" | "comments" | "messages" | "newsletter";
+type Tab = "posts" | "new-post" | "edit" | "comments" | "suggestions" | "messages" | "newsletter";
 
-const NAV: { tab: Tab; to: string; label: string; icon: typeof FileText }[] = [
+const NAV: { tab: Tab; to: string; label: string; icon: typeof FileText; badge?: keyof AdminOverview }[] = [
   { tab: "posts", to: "/admin", label: "Yazılar", icon: FileText },
   { tab: "new-post", to: "/admin/yeni-yazi", label: "Yeni yazı", icon: PenLine },
-  { tab: "comments", to: "/admin/yorumlar", label: "Yorumlar", icon: MessageSquare },
-  { tab: "messages", to: "/admin/mesajlar", label: "Mesajlar", icon: Inbox },
+  { tab: "comments", to: "/admin/yorumlar", label: "Yorumlar", icon: MessageSquare, badge: "pendingComments" },
+  { tab: "suggestions", to: "/admin/oneriler", label: "Öneriler", icon: Lightbulb, badge: "newSuggestions" },
+  { tab: "messages", to: "/admin/mesajlar", label: "Mesajlar", icon: Inbox, badge: "unreadMessages" },
   { tab: "newsletter", to: "/admin/bulten", label: "Bülten", icon: Mail },
 ];
+
+/** Menü rozetleri için özet; sayfalar arasında gezerken tekrar tekrar istenmesin diye kısa süre saklanır */
+let overviewCache: { at: number; data: AdminOverview } | null = null;
+
+export function useAdminOverview() {
+  const [data, setData] = useState<AdminOverview | null>(overviewCache?.data ?? null);
+  useEffect(() => {
+    if (overviewCache && Date.now() - overviewCache.at < 30_000) return;
+    let alive = true;
+    adminGetOverviewAction()
+      .then((d) => {
+        overviewCache = { at: Date.now(), data: d };
+        if (alive) setData(d);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return data;
+}
+
+/** Bir işlemden sonra (yorum onayı, mesaj okundu) rozetlerin yenilenmesi için */
+export function invalidateAdminOverview() {
+  overviewCache = null;
+}
+
+function Badge({ n }: { n: number | undefined }) {
+  if (!n) return null;
+  return (
+    <span className="ml-auto min-w-5 rounded-full bg-brand px-1.5 py-px text-center text-[0.7rem] font-semibold text-white">
+      {n > 99 ? "99+" : n}
+    </span>
+  );
+}
 
 export function AdminLayout({
   children,
@@ -22,6 +60,7 @@ export function AdminLayout({
   activeTab?: Tab;
 }) {
   const router = useRouter();
+  const overview = useAdminOverview();
 
   async function logout() {
     await adminLogoutAction();
@@ -29,33 +68,44 @@ export function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f5f4] font-sans text-stone-900 antialiased" style={{ colorScheme: "light" }}>
+    <div className="admin-root admin-page min-h-screen bg-[#f6f5f4] font-sans text-stone-900 antialiased">
       {/* Sol menü (masaüstü) */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-stone-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-stone-100 px-5">
-          <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-7 w-auto" />
+        <div className="flex h-16 items-center justify-between gap-2.5 border-b border-stone-100 px-5">
+          <Link to={"/admin" as never}>
+            <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-7 w-auto" />
+          </Link>
+          <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-stone-500 uppercase">
+            Panel
+          </span>
         </div>
         <nav className="flex-1 space-y-0.5 p-3">
-          {NAV.map(({ tab, to, label, icon: Icon }) => {
+          {NAV.map(({ tab, to, label, icon: Icon, badge }) => {
             const active = activeTab === tab || (tab === "posts" && activeTab === "edit");
             return (
               <Link
                 key={tab}
                 to={to as never}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                  "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
                   active
                     ? "bg-stone-100 font-semibold text-stone-900"
                     : "text-stone-500 hover:bg-stone-50 hover:text-stone-900",
                 )}
               >
+                {active ? <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full bg-brand" /> : null}
                 <Icon className={cn("size-4", active ? "text-brand" : "")} />
                 {label}
+                {badge ? <Badge n={overview?.[badge] as number | undefined} /> : null}
               </Link>
             );
           })}
         </nav>
         <div className="space-y-0.5 border-t border-stone-100 p-3">
+          <div className="flex items-center justify-between rounded-lg px-3 py-1.5 text-sm text-stone-500">
+            <span>Görünüm</span>
+            <ThemeToggle className="flex size-8 items-center justify-center rounded-lg text-base text-stone-600 hover:bg-stone-100 hover:text-stone-900" />
+          </div>
           <a
             href="/"
             target="_blank"
@@ -77,29 +127,52 @@ export function AdminLayout({
       </aside>
 
       {/* Üst çubuk (mobil/tablet) */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-stone-200 bg-white/95 px-4 backdrop-blur lg:hidden">
-        <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-6 w-auto" />
-        <nav className="-mr-2 flex items-center gap-1 overflow-x-auto pl-3">
-          {NAV.map(({ tab, to, label }) => (
-            <Link
-              key={tab}
-              to={to as never}
-              className={cn(
-                "shrink-0 rounded-md px-2.5 py-1.5 text-sm",
-                activeTab === tab ? "bg-stone-100 font-semibold" : "text-stone-500",
-              )}
+      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur lg:hidden">
+        <div className="flex h-14 items-center justify-between px-4">
+          <Link to={"/admin" as never}>
+            <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-6 w-auto" />
+          </Link>
+          <div className="flex items-center gap-1">
+            <ThemeToggle className="flex size-9 items-center justify-center rounded-lg text-base text-stone-600 hover:bg-stone-100" />
+            <a
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Siteyi aç"
+              className="flex size-9 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
             >
-              {label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={logout}
-            aria-label="Çıkış yap"
-            className="rounded-md p-2 text-stone-500 hover:bg-stone-100"
-          >
-            <LogOut className="size-4" />
-          </button>
+              <ExternalLink className="size-4" />
+            </a>
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Çıkış yap"
+              className="flex size-9 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100"
+            >
+              <LogOut className="size-4" />
+            </button>
+          </div>
+        </div>
+        <nav className="flex items-center gap-1 overflow-x-auto px-3 pb-2">
+          {NAV.map(({ tab, to, label, badge }) => {
+            const active = activeTab === tab || (tab === "posts" && activeTab === "edit");
+            const n = badge ? (overview?.[badge] as number | undefined) : undefined;
+            return (
+              <Link
+                key={tab}
+                to={to as never}
+                className={cn(
+                  "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm",
+                  active ? "bg-stone-900 font-semibold text-white" : "text-stone-500 hover:bg-stone-100",
+                )}
+              >
+                {label}
+                {n ? (
+                  <span className="rounded-full bg-brand px-1.5 text-[0.65rem] font-semibold text-white">{n}</span>
+                ) : null}
+              </Link>
+            );
+          })}
         </nav>
       </header>
 

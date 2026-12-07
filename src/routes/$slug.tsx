@@ -33,7 +33,7 @@ export const Route = createFileRoute("/$slug")({
         post.excerpt ||
         `${post.title} senaryosunu ve detaylarını Ya Olmasaydı'da keşfedin.`,
     );
-    const imgUrl = coverUrl(post.image) ?? "https://yaolmasaydi.com/og.jpg";
+    const imgUrl = coverUrl(post.image) ?? "https://yaolmasaydi.com/og-logo.jpg";
     const modified = (post as { updatedAt?: string }).updatedAt || post.publishedAt;
     // Otomatik paylaşım kartı (başlık + kapak); sürüm parametresi kart güncellenince önbelleği kırar
     const cardUrl = `https://yaolmasaydi.com/kart/${post.slug}?v=${encodeURIComponent(modified)}`;

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/kategori/$slug")({
     const title = `${cat.name} Yazıları - Ya Olmasaydı`;
     const description = cat.seoDescription;
     const canonical = `https://yaolmasaydi.com/kategori/${cat.slug}`;
-    const image = coverUrl(posts.find((p) => p.image)?.image) ?? "https://yaolmasaydi.com/og.jpg";
+    const image = coverUrl(posts.find((p) => p.image)?.image) ?? "https://yaolmasaydi.com/og-logo.jpg";
 
     const jsonLd = {
       "@context": "https://schema.org",

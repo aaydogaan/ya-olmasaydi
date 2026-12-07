@@ -3,6 +3,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getSql } from "./db";
 import { assertAdminSession } from "./admin-session";
 import { POLL_OPTIONS, type PollResult } from "./poll";
+import { getAllPublicPosts } from "./public-posts";
+import { titleMatchesTopic, topicCore, topicKey, topicTitle } from "./topic";
 import {
   FormError,
   cleanEmail,
@@ -298,4 +300,144 @@ export const votePollAction = createServerFn({ method: "POST" })
       console.error("[anket] oy hatası:", err);
       return { ok: false, message: "Oyun kaydedilemedi, biraz sonra tekrar dene." };
     }
+  });
+
+export type AdminOverview = {
+  pendingComments: number;
+  unreadMessages: number;
+  activeSubscribers: number;
+  newSubscribers7d: number;
+  pollVotes: number;
+  pollVotes7d: number;
+  topPolls: { slug: string; votes: number }[];
+  newSuggestions: number;
+};
+
+/** Panelin üstündeki özet kartları ve menü rozetleri için sayılar */
+export const adminGetOverviewAction = createServerFn({ method: "GET" }).handler(async (): Promise<AdminOverview> => {
+  assertAdminSession();
+  const sql = await getSql();
+  const n = (v: unknown) => Number(v ?? 0);
+  const [c] = await sql<{ v: string }>`select count(*) as v from comments where status = 'pending'`;
+  const [m] = await sql<{ v: string }>`select count(*) as v from form_submissions where is_read = false`;
+  const [s] = await sql<{ a: string; w: string }>`
+    select count(*) filter (where status = 'active') as a,
+           count(*) filter (where status = 'active' and created_at > now() - interval '7 days') as w
+    from subscribers`;
+  const [p] = await sql<{ a: string; w: string }>`
+    select count(*) as a, count(*) filter (where created_at > now() - interval '7 days') as w from poll_votes`;
+  const top = await sql<{ slug: string; votes: string }>`
+    select post_slug as slug, count(*) as votes from poll_votes
+    group by post_slug order by count(*) desc limit 5`;
+  const [o] = await sql<{ v: string }>`select count(*) as v from topic_suggestions where status = 'new'`;
+  return {
+    newSuggestions: n(o?.v),
+    pendingComments: n(c?.v),
+    unreadMessages: n(m?.v),
+    activeSubscribers: n(s?.a),
+    newSubscribers7d: n(s?.w),
+    pollVotes: n(p?.a),
+    pollVotes7d: n(p?.w),
+    topPolls: top.map((t) => ({ slug: t.slug, votes: n(t.votes) })),
+  };
+});
+
+/* ------------------------------------------------------------------ */
+/* Konu önerileri ("Sıra sende")                                       */
+/* ------------------------------------------------------------------ */
+
+export type TopicMatch = { slug: string; title: string; category: string; image?: string | null };
+
+async function findTopicMatches(core: string, limit = 4): Promise<TopicMatch[]> {
+  if (topicKey(core).length < 2) return [];
+  const all = await getAllPublicPosts();
+  return all
+    .filter((p) => titleMatchesTopic(p.title, core))
+    .slice(0, limit)
+    .map((p) => ({ slug: p.slug, title: p.title, category: p.category, image: p.image }));
+}
+
+/** Yazılan konu sitede zaten var mı? */
+export const checkTopicAction = createServerFn({ method: "GET" })
+  .validator((q: string) => String(q ?? "").slice(0, 100))
+  .handler(async ({ data: q }) => {
+    try {
+      return await findTopicMatches(topicCore(q));
+    } catch (err) {
+      console.error("[öneri] kontrol hatası:", err);
+      return [] as TopicMatch[];
+    }
+  });
+
+export type SuggestResult =
+  | { ok: true; exists: TopicMatch[]; title: string; votes: number }
+  | { ok: false; message: string };
+
+export const suggestTopicAction = createServerFn({ method: "POST" })
+  .validator((d: GuardInput & { topic: string }) => d)
+  .handler(async ({ data }): Promise<SuggestResult> => {
+    try {
+      const core = topicCore(cleanText(data.topic, "Konu", { min: 2, max: 100 }));
+      const key = topicKey(core);
+      if (key.length < 2) throw new FormError("Biraz daha açık yazar mısın? Örneğin: para");
+      if (tooManyLinks(core, 0)) throw new FormError("Konuya bağlantı ekleyemezsin.");
+      const title = topicTitle(core);
+
+      const exists = await findTopicMatches(core);
+      if (exists.length > 0) return { ok: true, exists, title, votes: 0 };
+      if (looksLikeBot(data)) return { ok: true, exists: [], title, votes: 1 };
+
+      const hash = ipHash();
+      rateLimit("oneri", hash, 10, HOUR);
+      const sql = await getSql();
+      const [row] = await sql<{ votes: number }>`
+        insert into topic_suggestions (topic, topic_key, ip_hash)
+        values (${core}, ${key}, ${hash})
+        on conflict (topic_key) do update
+          set votes = topic_suggestions.votes + 1, last_at = now()
+        returning votes`;
+      return { ok: true, exists: [], title, votes: Number(row?.votes ?? 1) };
+    } catch (err) {
+      if (err instanceof FormError) return { ok: false, message: err.message };
+      console.error("[öneri] kayıt hatası:", err);
+      return { ok: false, message: "Önerin kaydedilemedi, biraz sonra tekrar dener misin?" };
+    }
+  });
+
+export type SuggestionStatus = "new" | "planned" | "done" | "rejected";
+
+export type AdminSuggestion = {
+  id: number;
+  topic: string;
+  votes: number;
+  status: SuggestionStatus;
+  created_at: string;
+  last_at: string;
+};
+
+export const adminGetSuggestionsAction = createServerFn({ method: "GET" }).handler(async () => {
+  assertAdminSession();
+  const sql = await getSql();
+  const rows = await sql<AdminSuggestion>`
+    select id, topic, votes, status, created_at, last_at from topic_suggestions
+    order by votes desc, last_at desc limit 1000`;
+  return rows.map((r) => ({
+    ...r,
+    id: Number(r.id),
+    votes: Number(r.votes),
+    created_at: new Date(r.created_at).toISOString(),
+    last_at: new Date(r.last_at).toISOString(),
+  }));
+});
+
+export const adminUpdateSuggestionAction = createServerFn({ method: "POST" })
+  .validator((d: { id: number; action: SuggestionStatus | "delete" }) => d)
+  .handler(async ({ data }) => {
+    assertAdminSession();
+    const sql = await getSql();
+    if (data.action === "delete") await sql`delete from topic_suggestions where id = ${data.id}`;
+    else if (["new", "planned", "done", "rejected"].includes(data.action)) {
+      await sql`update topic_suggestions set status = ${data.action} where id = ${data.id}`;
+    }
+    return { ok: true };
   });

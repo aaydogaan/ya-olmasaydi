@@ -46,15 +46,15 @@ function AdminLoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen bg-white font-sans text-stone-900 antialiased lg:grid-cols-[1.05fr_1fr]">
+    <div className="admin-root grid min-h-screen bg-white font-sans text-stone-900 antialiased lg:grid-cols-[1.05fr_1fr]">
       {/* Sol: marka alanı */}
-      <div className="relative hidden overflow-hidden bg-stone-950 lg:block">
+      <div className="relative hidden overflow-hidden bg-[#0c0a09] lg:block">
         <img
           src="https://cdn.yaolmasaydi.com/2024/03/ya-renkler-olmasaydi.webp"
           alt=""
           className="absolute inset-0 size-full object-cover opacity-55"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-stone-950/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0c0a09] via-[#0c0a09]/40 to-[#0c0a09]/10" />
         <div className="relative flex h-full flex-col justify-between p-12 text-white">
           <img src="/images/logo.png" alt="Ya Olmasaydı" className="h-9 w-auto self-start" />
           <div>

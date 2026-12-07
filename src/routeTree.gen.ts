@@ -26,6 +26,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminBultenRouteImport } from './routes/admin/bulten'
 import { Route as AdminLoginRouteImport } from './routes/admin/login'
 import { Route as AdminMesajlarRouteImport } from './routes/admin/mesajlar'
+import { Route as AdminOnerilerRouteImport } from './routes/admin/oneriler'
 import { Route as AdminYeniYaziRouteImport } from './routes/admin/yeni-yazi'
 import { Route as AdminYorumlarRouteImport } from './routes/admin/yorumlar'
 import { Route as AuthorSlugRouteImport } from './routes/author/$slug'
@@ -121,6 +122,11 @@ const AdminMesajlarRoute = AdminMesajlarRouteImport.update({
   path: '/admin/mesajlar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminOnerilerRoute = AdminOnerilerRouteImport.update({
+  id: '/admin/oneriler',
+  path: '/admin/oneriler',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminYeniYaziRoute = AdminYeniYaziRouteImport.update({
   id: '/admin/yeni-yazi',
   path: '/admin/yeni-yazi',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/admin/bulten': typeof AdminBultenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/mesajlar': typeof AdminMesajlarRoute
+  '/admin/oneriler': typeof AdminOnerilerRoute
   '/admin/yeni-yazi': typeof AdminYeniYaziRoute
   '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
@@ -206,6 +213,7 @@ export interface FileRoutesByTo {
   '/admin/bulten': typeof AdminBultenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/mesajlar': typeof AdminMesajlarRoute
+  '/admin/oneriler': typeof AdminOnerilerRoute
   '/admin/yeni-yazi': typeof AdminYeniYaziRoute
   '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/admin/bulten': typeof AdminBultenRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/mesajlar': typeof AdminMesajlarRoute
+  '/admin/oneriler': typeof AdminOnerilerRoute
   '/admin/yeni-yazi': typeof AdminYeniYaziRoute
   '/admin/yorumlar': typeof AdminYorumlarRoute
   '/author/$slug': typeof AuthorSlugRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/admin/bulten'
     | '/admin/login'
     | '/admin/mesajlar'
+    | '/admin/oneriler'
     | '/admin/yeni-yazi'
     | '/admin/yorumlar'
     | '/author/$slug'
@@ -290,6 +300,7 @@ export interface FileRouteTypes {
     | '/admin/bulten'
     | '/admin/login'
     | '/admin/mesajlar'
+    | '/admin/oneriler'
     | '/admin/yeni-yazi'
     | '/admin/yorumlar'
     | '/author/$slug'
@@ -317,6 +328,7 @@ export interface FileRouteTypes {
     | '/admin/bulten'
     | '/admin/login'
     | '/admin/mesajlar'
+    | '/admin/oneriler'
     | '/admin/yeni-yazi'
     | '/admin/yorumlar'
     | '/author/$slug'
@@ -345,6 +357,7 @@ export interface RootRouteChildren {
   AdminBultenRoute: typeof AdminBultenRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminMesajlarRoute: typeof AdminMesajlarRoute
+  AdminOnerilerRoute: typeof AdminOnerilerRoute
   AdminYeniYaziRoute: typeof AdminYeniYaziRoute
   AdminYorumlarRoute: typeof AdminYorumlarRoute
   AuthorSlugRoute: typeof AuthorSlugRoute
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMesajlarRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/oneriler': {
+      id: '/admin/oneriler'
+      path: '/admin/oneriler'
+      fullPath: '/admin/oneriler'
+      preLoaderRoute: typeof AdminOnerilerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/yeni-yazi': {
       id: '/admin/yeni-yazi'
       path: '/admin/yeni-yazi'
@@ -553,6 +573,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminBultenRoute: AdminBultenRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminMesajlarRoute: AdminMesajlarRoute,
+  AdminOnerilerRoute: AdminOnerilerRoute,
   AdminYeniYaziRoute: AdminYeniYaziRoute,
   AdminYorumlarRoute: AdminYorumlarRoute,
   AuthorSlugRoute: AuthorSlugRoute,

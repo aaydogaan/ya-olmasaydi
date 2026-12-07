@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Check, ExternalLink, ShieldAlert, Trash2, Undo2 } from "lucide-react";
-import { AdminLayout, AdminPageHeader, btnSecondary } from "@/components/admin/AdminLayout";
+import { AdminLayout, AdminPageHeader, invalidateAdminOverview, btnSecondary } from "@/components/admin/AdminLayout";
 import { adminCheckSessionAction } from "@/lib/admin-actions";
 import {
   adminGetCommentsAction,
@@ -52,6 +52,7 @@ function CommentsPage() {
     setError(null);
     try {
       await adminSetCommentStatusAction({ data: { id: item.id, status } });
+      invalidateAdminOverview();
       setItems((prev) =>
         status === "delete" ? prev.filter((p) => p.id !== item.id) : prev.map((p) => (p.id === item.id ? { ...p, status } : p)),
       );

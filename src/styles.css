@@ -475,3 +475,87 @@ html.dark {
     transition: none !important;
   }
 }
+
+/* Yönetim paneli gece modu: panel stone tonlarıyla yazıldığı için ölçeği
+   ters çeviriyoruz, renkli rozetleri koyu zemine uyarlıyoruz */
+html.dark .admin-root {
+  color-scheme: dark;
+  --color-stone-50: #1d1e22;
+  --color-stone-100: #26282d;
+  --color-stone-200: #33353b;
+  --color-stone-300: #474950;
+  --color-stone-400: #70737c;
+  --color-stone-500: #9a9ca5;
+  --color-stone-600: #b8bac1;
+  --color-stone-700: #d0d1d6;
+  --color-stone-800: #e3e4e7;
+  --color-stone-900: #f1f1f3;
+  --color-stone-950: #f7f7f8;
+  --admin-surface: #17181b;
+  --admin-page: #0f1012;
+}
+html.dark .admin-root.admin-page {
+  background-color: var(--admin-page);
+}
+html.dark .admin-root .bg-white,
+html.dark .admin-root.bg-white {
+  background-color: var(--admin-surface);
+}
+html.dark .admin-root .bg-white\/95,
+html.dark .admin-root .bg-white\/90 {
+  background-color: color-mix(in srgb, var(--admin-surface) 92%, transparent);
+}
+html.dark .admin-root .bg-stone-900.text-white {
+  color: #131315;
+}
+html.dark .admin-root .bg-stone-900\/40 {
+  background-color: rgb(0 0 0 / 0.6);
+}
+html.dark .admin-root .bg-red-50,
+html.dark .admin-root .hover\:bg-red-50:hover {
+  background-color: rgb(239 68 68 / 0.14);
+}
+html.dark .admin-root .bg-emerald-50 {
+  background-color: rgb(16 185 129 / 0.14);
+}
+html.dark .admin-root .bg-amber-50 {
+  background-color: rgb(245 158 11 / 0.14);
+}
+html.dark .admin-root .bg-sky-50 {
+  background-color: rgb(14 165 233 / 0.14);
+}
+html.dark .admin-root .bg-violet-50 {
+  background-color: rgb(139 92 246 / 0.16);
+}
+html.dark .admin-root .bg-brand\/10 {
+  background-color: rgb(232 93 4 / 0.16);
+}
+html.dark .admin-root .text-red-600,
+html.dark .admin-root .text-red-700,
+html.dark .admin-root .hover\:text-red-600:hover {
+  color: #f87171;
+}
+html.dark .admin-root .text-emerald-600,
+html.dark .admin-root .text-emerald-700 {
+  color: #34d399;
+}
+html.dark .admin-root .text-amber-600,
+html.dark .admin-root .text-amber-700 {
+  color: #fbbf24;
+}
+html.dark .admin-root .text-sky-700 {
+  color: #38bdf8;
+}
+html.dark .admin-root .text-violet-700 {
+  color: #a78bfa;
+}
+html.dark .admin-root .ring-red-50 {
+  --tw-ring-color: rgb(239 68 68 / 0.2);
+}
+html.dark .admin-root .border-red-200,
+html.dark .admin-root .border-red-300 {
+  border-color: rgb(239 68 68 / 0.4);
+}
+html.dark .admin-root .admin-editor:empty::before {
+  color: #6f727b;
+}
